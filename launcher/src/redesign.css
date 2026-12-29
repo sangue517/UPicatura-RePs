@@ -1804,3 +1804,42 @@
   background-clip: text;
   color: transparent;
 }
+
+/* U picatura 0.0.1 */
+:root {
+  --sk: 0deg;
+  --slab: linear-gradient(110deg, var(--accent), color-mix(in srgb, var(--accent), white 28%));
+}
+.app-frame .top {
+  gap: 14px;
+  background: linear-gradient(110deg, var(--surface), var(--bg-elevated) 64%);
+  box-shadow: inset 0 -1px var(--border);
+}
+.app-frame .brand img { box-shadow: 0 0 0 1px var(--border-strong); }
+.top .nav {
+  background: var(--bg);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.top .nav .slab { border-radius: 12px; }
+.top .nav .nv {
+  font: 650 15px/1 var(--font-sans);
+  text-transform: none;
+  padding-inline: 13px;
+}
+.app-frame .page-head h1 {
+  font: 750 28px/1.2 var(--font-sans);
+  letter-spacing: -.03em;
+  text-transform: none;
+}
+#settings-content .setting-row {
+  border-radius: 12px;
+  margin-block: 4px;
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+#settings-content .setting-row:is(:hover, :focus-within) {
+  background: var(--surface);
+  box-shadow: inset 3px 0 var(--accent);
+}
+#settings-content .picker { border-radius: 10px; background: var(--bg); }

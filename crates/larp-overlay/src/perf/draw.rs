@@ -6,6 +6,7 @@ use crate::{Canvas, Picture, Point, Rect, Rgb, Theme, widgets};
 impl Layout<'_> {
     pub fn draw(self, t: &Theme, scale: f32, opacity: u32) -> Picture {
         let mut canvas = Canvas::panel(self.size, scale, t.bg, opacity);
+        canvas.rounded(Rect::new(4.0, 14.0, 3.0, self.size.height - 28.0), 1.5, t.accent);
         for (r, block) in self.blocks {
             let y = r.center().y;
             match block {
@@ -16,12 +17,12 @@ impl Layout<'_> {
                     let version = fit(version, VALUE, r.right() - end - 10.0);
                     right(&mut canvas, r.right(), y, &version, VALUE, t.muted);
                 }
-                Block::Rate { displayed, real } => rate(&mut canvas, t, r, displayed, real),
+                Block::Rate { displayed, real, ms } => rate(&mut canvas, t, r, displayed, real, ms),
                 Block::Resolution(render, fg) => resolution(&mut canvas, t, r, render, fg),
                 Block::Graph(view) => graph::draw(&mut canvas, t, r, view),
                 Block::Lows(lows) => trio(&mut canvas, t, r, lows),
                 Block::Limiter { heading, tip, urgent } => {
-                    canvas.surface(r, 0.0, t.surface);
+                    canvas.surface(r, 9.0, t.surface);
                     let mut middle = r.y + 9.0 + ROW / 2.0;
                     for line in heading {
                         left(&mut canvas, PAD, middle, &line, TITLE, if urgent { t.warn } else { t.fg });
@@ -66,20 +67,23 @@ pub(super) fn right(c: &mut Canvas, x: f32, y: f32, text: &str, style: TextStyle
     start
 }
 
-fn rate(c: &mut Canvas, t: &Theme, r: Rect, displayed: f32, real: Option<f32>) {
-    let units = TextStyle::new(Face::ItalicBold, 16.0);
+fn rate(c: &mut Canvas, t: &Theme, r: Rect, displayed: f32, real: Option<f32>, ms: Option<f32>) {
+    c.surface(Rect::new(r.x - 5.0, r.y - 3.0, r.width + 10.0, r.height + 6.0), 10.0, t.surface);
+    let units = TextStyle::new(Face::Bold, 14.0);
     let number = TextStyle::new(Face::Bold, 22.0);
     let label = TextStyle::new(Face::Bold, 13.5);
     let digits = |fps: f32| format!("{:.0}", fps.clamp(0.0, 9999.0));
+    let interval = ms.filter(|m| m.is_finite() && *m > 0.0 && *m < 10000.0)
+        .map(|m| format!("{m:.1} ms"));
     let real = real.map(digits);
     let side = real.as_ref().map_or(0.0, |value| {
         measure(value, number) + 5.0 + measure("real FPS", label)
     });
-    let available = r.width - 8.0 - side.max(measure("FPS", units));
+    let available = r.width - 8.0 - side.max(measure("FPS", units)) - interval.as_ref().map_or(0.0, |s| measure(s, VALUE) + 10.0);
     let displayed = digits(displayed);
-    let mut style = TextStyle::new(Face::ItalicBlack, 50.0);
+    let mut style = TextStyle::new(Face::Bold, 39.0);
     style.size *= (available / measure(&displayed, style)).min(1.0);
-    let x = left(c, r.x, r.center().y - 0.5, &displayed, style, t.fg) + 8.0;
+    let x = left(c, r.x, r.center().y - 0.5, &displayed, style, t.accent) + 8.0;
     if let Some(value) = real {
         left(c, x, r.y + 8.5, "FPS", units, t.muted);
         // Both runs share the baseline of the lower line in the mock.
@@ -87,7 +91,10 @@ fn rate(c: &mut Canvas, t: &Theme, r: Rect, displayed: f32, real: Option<f32>) {
         let advance = c.text(Point::new(x, base), &value, number, t.fg);
         c.text(Point::new(x + advance + 5.0, base), "real FPS", label, t.muted);
     } else {
-        left(c, x, r.bottom() - 10.0, "FPS", units, t.muted);
+        left(c, x, r.center().y, "FPS", units, t.fg);
+        if let Some(ms) = interval {
+            right(c, r.right(), r.center().y, &ms, VALUE, t.fg);
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-# U picatura
+# U picatura 0.0.1
 
 <img src="launcher/public/u-picatura.png" alt="U picatura" width="260">
 

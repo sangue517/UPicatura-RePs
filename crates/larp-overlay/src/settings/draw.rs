@@ -30,24 +30,24 @@ fn centred(c: &mut Canvas, rect: Rect, s: &str, style: TextStyle, colour: Rgb) {
 }
 
 fn header(c: &mut Canvas, t: &Theme, view: &SettingsView) {
-    for row in 0..LEAD.y as u32 {
-        let y = row as f32;
-        c.fill(Rect::new(0.0, y, PANEL.width, 1.0), t.hover.mix(t.bg, y / LEAD.y));
-    }
-    widgets::logo(c, t, Point::new(LOGO.x, LOGO.y - 3.0), 34.0);
-    let name = Rect::new(LOGO.x + 37.0, LOGO.y, LOGO.width - 37.0, LOGO.height);
-    centred(c, name, "U picatura", TextStyle::new(Face::ItalicBlack, 16.0), t.accent);
+    c.surface(Rect::new(0.0, 0.0, 160.0, FOOT.y), 0.0, t.panel);
+    c.fill(Rect::new(159.0, 0.0, 1.0, FOOT.y), t.line);
+    widgets::logo(c, t, Point::new(49.0, 12.0), 62.0);
+    centred(c, LOGO, "U picatura", TextStyle::new(Face::ItalicBlack, 20.0), t.fg);
     for (i, rect) in tabs(view) {
-        let colour = if i == view.tab {
-            widgets::accent_slab(c, t, slab(rect));
-            t.on_accent
-        } else if view.hover == Some(Target::Tab(i)) {
-            t.fg
-        } else {
-            t.muted
-        };
-        centred(c, rect.inset(5.0), &view.tabs[i], TAB, colour);
+        let active = i == view.tab;
+        if active || view.hover == Some(Target::Tab(i)) {
+            c.surface(slab(rect), 11.0, if active { t.surface.mix(t.accent, 0.15) } else { t.hover });
+        }
+        if active {
+            c.rounded(Rect::new(rect.x + 3.0, rect.y + 7.0, 3.0, rect.height - 14.0), 1.5, t.accent);
+        }
+        let label = fit(&view.tabs[i], TAB, rect.width - 26.0);
+        text(c, rect.x + 15.0, rect.center().y, &label, TAB, if active { t.accent } else { t.fg });
     }
+    let section = view.tabs.get(view.tab).map(String::as_str).unwrap_or("U picatura");
+    let title = TextStyle::new(Face::Bold, 24.0);
+    text(c, LEAD.x, 30.0, &fit(section, title, CLOSE.x - LEAD.x - 20.0), title, t.fg);
     let hover = view.hover == Some(Target::Close);
     if hover {
         c.rounded(CLOSE, 7.0, t.surface);
@@ -60,9 +60,8 @@ fn header(c: &mut Canvas, t: &Theme, view: &SettingsView) {
 }
 
 fn lead(c: &mut Canvas, t: &Theme, view: &SettingsView) {
-    for y in [LEAD.y, LEAD.bottom() - 1.0] {
-        c.fill(rule(LEAD.x, y, LEAD.right()), t.line);
-    }
+    c.surface(Rect::new(LEAD.x - 10.0, LEAD.y, LEAD.width + 20.0, LEAD.height), 12.0, t.panel);
+    c.rounded(Rect::new(LEAD.x - 10.0, LEAD.y + 12.0, 3.0, 32.0), 1.5, t.accent);
     let middle = LEAD.center().y;
     let mut width = LEAD.width;
     if let Some(fps) = view.fps.filter(|v| v.is_finite() && *v >= 0.0) {
@@ -72,9 +71,9 @@ fn lead(c: &mut Canvas, t: &Theme, view: &SettingsView) {
         let unit_x = LEAD.right() - measure("FPS", unit);
         let digits = format!("{fps:.0}");
         let x = unit_x - 6.0 - measure(&digits, number);
-        c.text(Point::new(x, y), &digits, number, t.fg);
+        c.text(Point::new(x, y), &digits, number, t.accent);
         c.text(Point::new(unit_x, y), "FPS", unit, t.muted);
-        width = x - EDGE - 16.0;
+        width = x - LEAD.x - 16.0;
     }
     if let Some(limit) = &view.limiter {
         let mut detail = String::new();
@@ -89,8 +88,8 @@ fn lead(c: &mut Canvas, t: &Theme, view: &SettingsView) {
         }
         let y = if detail.is_empty() { middle } else { middle - 9.5 };
         let colour = if limit.urgent { t.warn } else { t.fg };
-        text(c, EDGE, y, &fit(&limit.headline, TITLE, width), TITLE, colour);
-        text(c, EDGE, middle + 11.5, &fit(&detail, NOTE, width), NOTE, t.muted);
+        text(c, LEAD.x, y, &fit(&limit.headline, TITLE, width), TITLE, colour);
+        text(c, LEAD.x, middle + 11.5, &fit(&detail, NOTE, width), NOTE, t.muted);
     }
 }
 
@@ -129,8 +128,10 @@ fn list(c: &mut Canvas, t: &Theme, view: &SettingsView) {
 
 fn row(c: &mut Canvas, t: &Theme, view: &SettingsView, i: usize, rect: Rect, setting: &Setting) {
     let selected = view.selected == i;
+    c.surface(Rect::new(rect.x, rect.y + 2.0, rect.width, rect.height - 4.0), 9.0,
+        if selected { t.surface.mix(t.accent, 0.12) } else { t.panel });
     if selected {
-        c.surface(rect, 8.0, t.surface);
+        c.rounded(Rect::new(rect.x + 3.0, rect.y + 10.0, 3.0, rect.height - 20.0), 1.5, t.accent);
     }
     let y = rect.center().y;
     let control = control_rect(&setting.control, y);
@@ -186,7 +187,7 @@ fn row(c: &mut Canvas, t: &Theme, view: &SettingsView, i: usize, rect: Rect, set
 
 fn card(c: &mut Canvas, t: &Theme, rect: Rect) {
     c.surface(rect, 10.0, t.panel);
-    c.outline(rect, 10.0, 1.0, t.line);
+    c.rounded(Rect::new(rect.x + INSET, rect.y, 36.0, 3.0), 1.5, t.accent);
 }
 
 fn vram(c: &mut Canvas, t: &Theme, memory: &Vram) {
