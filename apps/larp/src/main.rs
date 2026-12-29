@@ -14,6 +14,8 @@ mod inspect;
 mod mips;
 mod mods;
 mod pieces;
+#[cfg(windows)]
+mod picatura;
 mod rain;
 mod record_room;
 mod run;
@@ -290,6 +292,8 @@ enum Console {
 fn main() -> Result<()> {
     #[cfg(windows)]
     tune_allocator();
+    #[cfg(windows)]
+    picatura::start();
     larp_gpu::overlay::set_version(env!("CARGO_PKG_VERSION"));
     larp_core::logging::init();
     struct LogFlushGuard;

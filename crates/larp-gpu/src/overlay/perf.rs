@@ -492,6 +492,29 @@ mod sampler {
             self.refreshed = Some(self.last.checked_sub(REFRESH).unwrap_or(self.last));
         }
 
+        // A compact snapshot needs only the rate window and presentation counters.
+        // Leave the full history in the live sampler for a switch to full F9.
+        fn copy_for_panel(&mut self, from: &Self) {
+            if Size::of(from.toggles) != Size::Simple {
+                self.copy_from(from);
+                return;
+            }
+            self.toggles = from.toggles;
+            self.last = from.last;
+            self.refreshed = from.refreshed;
+            self.presents.clone_from(&from.presents);
+            self.times.clear();
+            self.times_ms = 0.0;
+            self.minute.clear();
+            let mut sum = 0.0f32;
+            for &ms in from.minute.iter().rev() {
+                if sum >= RATE_OVER_MS { break; }
+                self.minute.push_front(ms);
+                sum += ms;
+            }
+            self.minute_ms = f64::from(sum);
+        }
+
         /// Copies into previously used buffers when the worker has returned them.
         fn copy_from(&mut self, from: &Self) {
             self.toggles = from.toggles;
@@ -542,12 +565,53 @@ mod sampler {
         let mut work = WORK.lock().unwrap_or_else(|e| e.into_inner());
         let mut figures = work.pending.take().or_else(|| work.spare.take())
             .unwrap_or_else(|| Sampler::new(sampler.toggles, sampler.last));
-        figures.copy_from(sampler);
+        figures.copy_for_panel(sampler);
         work.pending = Some(figures);
         WAKE.notify_one();
     }
 
+    mod report {
+        use std::io::{self, Write};
+        use std::time::{Instant, SystemTime, UNIX_EPOCH};
+        use larp_overlay::PerfView;
+
+        pub(super) struct Report {
+            file: std::fs::File,
+            start: Option<Instant>,
+            last: Option<Instant>,
+        }
+
+        impl Report {
+            pub(super) fn open() -> Option<Self> {
+                let mode = std::env::var("PICATURA_REPORT").ok()?;
+                if !matches!(mode.as_str(), "base" | "gpu" | "city" | "quality") { return None; }
+                let folder = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("U-picatura");
+                let ts = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
+                let path = folder.join(format!("{mode}-{ts}-{}.csv", std::process::id()));
+                let mut file = std::fs::File::create_new(path).ok()?;
+                writeln!(file, "seconds,fps,ms,low1_fps,worst_ms,gpu_pct,thread_pct,private_ram_mib,vram_mib,queued,render,output,fg_detected").ok()?;
+                Some(Self { file, start: None, last: None })
+            }
+
+            pub(super) fn record(&mut self, v: &PerfView, now: Instant) -> io::Result<()> {
+                let (Some(full), Some(fps), Some(ms)) = (&v.full, v.fps, v.frame_ms) else { return Ok(()) };
+                if self.last.is_some_and(|t| now.saturating_duration_since(t).as_secs() == 0) { return Ok(()); }
+                self.last = Some(now);
+                let seconds = now.saturating_duration_since(*self.start.get_or_insert(now)).as_secs_f32();
+                let fmt = |x: Option<f32>| x.filter(|x| x.is_finite()).map(|x| format!("{x:.2}")).unwrap_or_default();
+                let dims = |[w,h]: [u32;2]| format!("{w}x{h}");
+                writeln!(self.file, "{seconds:.2},{fps:.2},{ms:.2},{},{},{},{},{},{},{},{},{},{}",
+                    fmt(v.lows.map(|l| 1000.0 / l.one_percent_ms)), fmt(v.lows.map(|l| l.longest_ms)),
+                    fmt(full.gpu_percent), fmt(full.cpu.and_then(|c| c.busiest_thread)), full.ram >> 20,
+                    full.vram.as_ref().map(|m| (m.used >> 20).to_string()).unwrap_or_default(),
+                    full.pipelines.queued, v.render.map(|r| dims(r.0)).unwrap_or_default(),
+                    v.render.map(|r| dims(r.1)).unwrap_or_default(), v.frame_generation.is_some())
+            }
+        }
+    }
+
     fn sample_panels() {
+        let mut report = report::Report::open();
         loop {
             let figures = {
                 let work = WORK.lock().unwrap_or_else(|e| e.into_inner());
@@ -555,6 +619,13 @@ mod sampler {
                 work.pending.take().expect("waited for a snapshot")
             };
             let result = std::panic::catch_unwind(|| figures.view());
+            if let (Some(writer), Ok(view)) = (&mut report, &result)
+                && figures.toggles == TOGGLES.load(Ordering::Acquire)
+                && writer.record(view, figures.last).is_err()
+            {
+                report = None;
+                tracing::warn!("U picatura: stopped writing the performance report");
+            }
             // Serialize publication with clear() so a slow query cannot
             // reopen the panel after F9 hid it or switched sessions.
             let mut work = WORK.lock().unwrap_or_else(|e| e.into_inner());
@@ -763,6 +834,22 @@ mod sampler {
         use crate::hostmem::{Account, POOLS, Pool};
         use crate::overlay::advisor::{Diagnosis, VramFix};
         use larp_overlay::perf::Lows;
+
+        #[test]
+        fn compact_snapshot_keeps_rate_and_switches_back_to_full_history() {
+            let at = Instant::now();
+            let mut live = Sampler::new(Size::Simple as u32, at);
+            for _ in 0..3600 { live.record(16.7); }
+            let mut snap = Sampler::new(0, at);
+            snap.copy_for_panel(&live);
+            assert_eq!(snap.rate(), live.rate());
+            assert!(snap.times.is_empty());
+            assert_eq!(snap.minute.len(), 60);
+            live.switch_session(Size::Full as u32);
+            snap.copy_for_panel(&live);
+            assert_eq!(snap.minute, live.minute);
+            assert_eq!(snap.times, live.times);
+        }
 
         #[test]
         fn graph_retains_twelve_seconds_across_rates_and_snapshots() {

@@ -5304,7 +5304,12 @@ impl<T> Picks<T> {
 
 /// `ranges` in order, those that meet joined.
 fn joined(mut ranges: Vec<(u64, u64)>) -> Vec<(u64, u64)> {
-    ranges.sort_unstable();
+    if ranges.len() < 2 { return ranges; }
+    // Equal starts can arrive with different ends: max(end) below absorbs
+    // either order. For short lists use the standard inlined small sort.
+    if ranges.len() < 8 || !ranges.windows(2).all(|w| w[0].0 <= w[1].0) {
+        ranges.sort_unstable();
+    }
     // Reuse the change snapshot under the heap lock. Write each span
     // only when complete, always behind the next unread range.
     let Some(&(mut start, mut end)) = ranges.first() else {
@@ -11389,8 +11394,20 @@ impl State {
             // The entries the stage reads beside those it names: those it
             // selects by a root constant, those it moves halves through (a
             // range of several views names only its first).
+            let single;
             let picks: &[u32] = if table_plan.indexed.is_empty() && table_plan.halves.last().is_none_or(|&k| k < LIST_MOST) {
                 &table_plan.halves
+            } else if table_plan.halves.is_empty() && table_plan.indexed.len() == 1 {
+                // A single dynamic descriptor is already sorted and unique.
+                let index = &table_plan.indexed[0];
+                let constant = self.user_value(compute, index.constant_slot, RootType::Constants, index.constant_dword);
+                single = index.byte_offset.wrapping_add(constant << index.shift) / 32;
+                if single < LIST_MOST {
+                    std::slice::from_ref(&single)
+                } else {
+                    once!(slot, "table entry: one selected past the most a list holds is not written");
+                    &[]
+                }
             } else {
                 selected.clear();
                 selected.extend(table_plan.indexed.iter().map(|index| {
@@ -16876,6 +16893,14 @@ mod picks_tests {
             }
         }
         by_id.into_iter().map(|(id, (f, t))| (id, f, t)).collect()
+    }
+
+    #[test]
+    fn joined_handles_equal_starts_and_late_inversions() {
+        let mut changes = vec![(1, 5), (1, 2), (3, 7), (7, 9), (12, 14), (13, 14), (15, 17), (17, 18)];
+        assert_eq!(super::joined(changes.clone()), [(1, 9), (12, 14), (15, 18)]);
+        changes.push((9, 15));
+        assert_eq!(super::joined(changes), [(1, 18)]);
     }
 
     #[test]

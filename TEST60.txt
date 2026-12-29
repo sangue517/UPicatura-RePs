@@ -1,0 +1,42 @@
+U picatura 0.0.1 | Test 60 per Americas Launcher su Windows
+
+Il runner legge la scelta a ogni avvio da %LOCALAPPDATA%\U-picatura\test60.txt.
+Esegui Test60.cmd sul PC Windows, anche da una cartella separata dal repository.
+Scegli 1 per il controllo e chiudi il gioco prima di cambiare profilo.
+Le scelte 1-4 prevalgono sulle corrispondenti impostazioni del launcher finché selezioni 5.
+Non vengono modificati settings.ini, driver, shader o salvataggi.
+Nessuna variazione al percorso della cache shader. Lascia riscaldare le pipeline.
+L'eseguibile resta vodka.exe. Il numero di versione rimane 0.0.1.
+
+1 base     limite 60, FG off e impostazioni correnti
+2 gpu      come base, DLSS Balanced, Ray Reconstruction off
+3 city     come gpu, distanza 80%, pedoni 75%, traffico 85%
+4 quality  come gpu, DLSS Quality
+5 reset    rimuove il profilo e termina la raccolta dal prossimo avvio
+6 report   apre la cartella locale dei risultati
+
+I profili 2-4 richiedono DLSS funzionante. Controlla la risoluzione di rendering
+effettiva in F9. I controlli di densità dipendono dalla versione del gioco
+(supporto documentato nei sorgenti per 1.0.2.1). Override manuali dei singoli
+LOD possono prevalere sulla distanza composita. Verifica visivamente traffico,
+comparsa degli oggetti, erba, riflessi e nitidezza prima di scegliere.
+Non c'è un limite rigido alla RAM. Conserva Misura-RAM.ps1 per il working set.
+
+Prova un percorso pesante in città. A parità di meteo, risoluzione e scena,
+dopo il riscaldamento passa da F9 spento a completo, percorri 120 secondi e
+chiudi il gioco. Ripeti per ogni profilo. Se possibile ripeti tre volte.
+La modalità completa scrive circa un campione al secondo nel CSV del processo.
+I dati restano sul PC. Usa 6 per aprire la cartella e ordina per data.
+Un CSV vuoto indica che il pannello completo non ha raccolto campioni.
+Il confronto fra 1 e 2 comprende DLSS e RR. Fra 2 e 3 cambia il carico della scena.
+Confronta anche 4 se 2 raggiunge il target. Per isolare il codice rispetto alla
+versione precedente serve la stessa scena e la stessa configurazione su entrambe.
+
+fps e ms sono medie mobili di circa un secondo, relative ai frame del gioco.
+low1_fps corrisponde al reciproco della media dell'1% dei frame più lenti
+nell'ultimo minuto, disponibile da 100 frame. worst_ms è il massimo della stessa
+finestra. Il tempo obiettivo è 16,67 ms. Controlla anche i cali e i picchi.
+gpu_pct e thread_pct sono indicatori, non una diagnosi definitiva.
+private_ram_mib è la memoria privata residente del processo, vram_mib la memoria
+locale rilevata dal runtime. queued indica le pipeline in coda. Campi vuoti
+indicano dati assenti. fg_detected indica se F9 ha rilevato frame generati.
