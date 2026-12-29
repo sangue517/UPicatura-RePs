@@ -84,8 +84,9 @@ export function listSeparator(): string {
 
 export function t(source: string, ...args: (string | number)[]): string {
   const translated = Object.hasOwn(messages, source) ? messages[source] : source
-  const text = ['Set up VODKA', 'VODKA finds most things on its own.', 'VODKA backs up your saves before every import or update.'].includes(source)
-    ? translated.replace(/VODKA/g, 'demotest') : translated
+  // Keep upstream update notices and technical identifiers accurate.
+  const text = /update|install VODKA|available|replaces VODKA|verify the download/i.test(source)
+    ? translated : translated.replace(/\bVODKA\b(?![-.])/g, 'U picatura')
   if (!args.length) return text
   // Keep the two operands together in an RTL sentence. The inner isolates
   // still protect each operand (including Arabic digits and localized units).

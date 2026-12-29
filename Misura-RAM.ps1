@@ -6,7 +6,7 @@ if (!$ProcessId) {
     $ProcessId = $items[0].Id
 }
 $runner = Get-Process -Id $ProcessId
-$file = Join-Path $env:TEMP ("demotest-{0:yyyyMMdd-HHmmss}.csv" -f (Get-Date))
+$file = Join-Path $env:TEMP ("u-picatura-{0:yyyyMMdd-HHmmss}.csv" -f (Get-Date))
 Write-Host "CSV $file - Ctrl+C per terminare"
 $peak = 0
 while (!$runner.HasExited) {

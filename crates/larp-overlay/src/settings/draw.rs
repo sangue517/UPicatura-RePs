@@ -34,7 +34,9 @@ fn header(c: &mut Canvas, t: &Theme, view: &SettingsView) {
         let y = row as f32;
         c.fill(Rect::new(0.0, y, PANEL.width, 1.0), t.hover.mix(t.bg, y / LEAD.y));
     }
-    centred(c, LOGO, "demotest", TextStyle::new(Face::ItalicBlack, 17.0), t.accent);
+    widgets::logo(c, t, Point::new(LOGO.x, LOGO.y - 3.0), 34.0);
+    let name = Rect::new(LOGO.x + 37.0, LOGO.y, LOGO.width - 37.0, LOGO.height);
+    centred(c, name, "U picatura", TextStyle::new(Face::ItalicBlack, 16.0), t.accent);
     for (i, rect) in tabs(view) {
         let colour = if i == view.tab {
             widgets::accent_slab(c, t, slab(rect));
@@ -240,7 +242,7 @@ fn footer(c: &mut Canvas, t: &Theme, view: &SettingsView) {
     c.fill(rule(FOOT.x, FOOT.y, FOOT.right()), t.line);
     let style = TextStyle::new(Face::SemiBold, 14.0);
     let y = FOOT.center().y;
-    let version = fit(&format!("demotest {}", view.version), style, 240.0);
+    let version = fit(&format!("U picatura {}", view.version), style, 240.0);
     let left = EDGE + text(c, EDGE, y, &version, style, t.muted) + 22.0;
     let mut x = FOOT.right() - EDGE;
     for hint in view.hints.iter().rev() {

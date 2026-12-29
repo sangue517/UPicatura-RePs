@@ -1,4 +1,4 @@
-demotest Blue | prototipo sorgente Windows | 29 dicembre 2026
+U picatura Blue | prototipo sorgente Windows | 29 dicembre 2026
 Base VODKA 0.8.1, revisione indicata da .launcher-source
 da4549a766325faecbd58d7c0b830b1614d2b44b, più launcher(1).zip.
 Conservare LICENSE, note di copyright, attribuzioni e licenze di terze parti.

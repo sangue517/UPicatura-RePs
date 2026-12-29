@@ -11,7 +11,8 @@ impl Layout<'_> {
             match block {
                 Block::Header(version) => {
                     let brand = TextStyle::new(Face::ItalicBlack, 15.0);
-                    let end = left(&mut canvas, r.x, y, "demotest", brand, t.accent);
+                    widgets::logo(&mut canvas, t, Point::new(r.x, r.y), ROW);
+                    let end = left(&mut canvas, r.x + ROW + 6.0, y, "U picatura", brand, t.accent);
                     let version = fit(version, VALUE, r.right() - end - 10.0);
                     right(&mut canvas, r.right(), y, &version, VALUE, t.muted);
                 }
