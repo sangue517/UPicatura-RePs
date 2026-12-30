@@ -1,42 +1,33 @@
 @echo off
 setlocal
-title U picatura - Test 60
+title U picatura 1.0.0 - Series S
 set "folder=%LOCALAPPDATA%\U-picatura"
 if not exist "%folder%" mkdir "%folder%"
 if not exist "%folder%" goto error
-echo Chiudi il gioco prima di cambiare profilo. Riavvialo da Americas Launcher.
-echo Profili 1-4 e 7 senza FG. Profili 7-9 con precaricamento esteso.
-echo 1  Controllo - conserva le altre impostazioni
-echo 2  GPU - DLSS Balanced, Ray Reconstruction off
-echo 3  Citta - come GPU, distanza 80%%, pedoni 75%%, traffico 85%%
-echo 4  Qualita - DLSS Quality, Ray Reconstruction off
-echo 5  Ripristina impostazioni normali e interrompi i report
-echo 6  Apri cartella dei report
-echo 7  Smooth - DLSS Balanced, Reflex, FG disattivata
-echo 8  Smooth 2x - stessi parametri, FG DLSS 2x richiesta
-echo 9  Smooth F10 - scegli tu generatore e moltiplicatore in F10
-choice /c 123456789 /n /m "Scelta: "
+echo Chiudi il gioco prima di cambiare profilo. Frame Generation sempre OFF.
+echo 1  Inizio - 1080p DLSS Balanced, Reflex Boost
+echo 2  GPU - stessa scena, DLSS Performance
+echo 3  CPU - DLSS Balanced, meno traffico e dettaglio, invio parallelo
+echo 4  Coda corta - profilo 1 con una sola presentazione in volo
+echo 5  Manuale - impostazioni del launcher e F10, FG sempre off
+echo 6  Apri cartella CSV
+echo 7  Leggi l'ultimo test
+choice /c 1234567 /n /m "Scelta: "
 if errorlevel 255 goto error
-if errorlevel 9 (set "mode=smoothmenu"& goto save)
-if errorlevel 8 (set "mode=smooth2x"& goto save)
-if errorlevel 7 (set "mode=smooth"& goto save)
+if errorlevel 7 goto check
 if errorlevel 6 goto reports
-if errorlevel 5 goto reset
-if errorlevel 4 (set "mode=quality") else if errorlevel 3 (set "mode=city") else if errorlevel 2 (set "mode=gpu") else if errorlevel 1 (set "mode=base") else (exit /b)
-:save
->"%folder%\test60.txt" echo %mode%
+if errorlevel 5 (set "mode=manual50") else if errorlevel 4 (set "mode=queue50") else if errorlevel 3 (set "mode=cpu50") else if errorlevel 2 (set "mode=gpu50") else if errorlevel 1 (set "mode=start50") else (exit /b)
+>"%folder%\v1.txt" echo %mode%
 if errorlevel 1 goto error
-echo Profilo %mode% selezionato. Usa F9 completo per registrare il CSV.
-goto done
-:reset
-if exist "%folder%\test60.txt" del "%folder%\test60.txt"
-if exist "%folder%\test60.txt" goto error
-echo Ripristinato dal prossimo avvio.
+echo Selezionato %mode%. Riavvia il runner 1.0.0 e usa F9 completo.
 goto done
 :reports
 start "" explorer.exe "%folder%"
 exit /b
+:check
+powershell.exe -NoProfile -File "%~dp0Report50.ps1"
+goto done
 :error
-echo Errore - verifica i permessi della cartella.
+echo Verifica i permessi della cartella.
 :done
 pause

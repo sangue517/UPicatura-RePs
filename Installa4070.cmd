@@ -19,5 +19,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Runtime verificati. Ora scegli 7, 8 o 9.
+echo Runtime verificati. Ora scegli 1.
 call "%~dp0Test60.cmd"

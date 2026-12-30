@@ -584,16 +584,16 @@ mod sampler {
         impl Report {
             pub(super) fn open() -> Option<Self> {
                 let mode = std::env::var("PICATURA_REPORT").ok()?;
-                if !matches!(mode.as_str(), "base" | "gpu" | "city" | "quality" | "smooth" | "smooth2x" | "smoothmenu") { return None; }
+                if !matches!(mode.as_str(), "start50" | "cpu50" | "gpu50" | "queue50" | "manual50") { return None; }
                 let folder = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("U-picatura");
                 let ts = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
                 let path = folder.join(format!("{mode}-{ts}-{}.csv", std::process::id()));
                 let mut file = std::fs::File::create_new(path).ok()?;
-                writeln!(file, "seconds,fps,ms,low1_fps,worst_ms,gpu_pct,thread_pct,private_ram_mib,vram_mib,queued,render,output,fg_detected,displayed_fps_est,fg_ratio,pipelines_making").ok()?;
+                writeln!(file, "seconds,fps,ms,low1_fps,worst_ms,gpu_pct,thread_pct,private_ram_mib,vram_mib,queued,render,output,fg_detected,displayed_fps_est,fg_ratio,pipelines_making,window_s,window_fps,p99_ms,over20_pct").ok()?;
                 Some(Self { file, start: None, last: None })
             }
 
-            pub(super) fn record(&mut self, v: &PerfView, now: Instant) -> io::Result<()> {
+            pub(super) fn record(&mut self, v: &PerfView, now: Instant, history: &std::collections::VecDeque<f32>) -> io::Result<()> {
                 let (Some(full), Some(fps), Some(ms)) = (&v.full, v.fps, v.frame_ms) else { return Ok(()) };
                 if self.last.is_some_and(|t| now.saturating_duration_since(t).as_secs() == 0) { return Ok(()); }
                 self.last = Some(now);
@@ -601,7 +601,16 @@ mod sampler {
                 let fmt = |x: Option<f32>| x.filter(|x| x.is_finite()).map(|x| format!("{x:.2}")).unwrap_or_default();
                 let dims = |[w,h]: [u32;2]| format!("{w}x{h}");
                 let generated = v.frame_generation.as_ref();
-                writeln!(self.file, "{seconds:.2},{fps:.2},{ms:.2},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+                // Only on the F9 worker, at most once per second. Count title frames.
+                let mut samples: Vec<f32> = history.iter().copied().collect();
+                let n = samples.len();
+                let duration = samples.iter().map(|&x| f64::from(x)).sum::<f64>() / 1000.0;
+                if n == 0 || !duration.is_finite() || duration <= 0.0 { return Ok(()); }
+                let seconds_window = duration;
+                let average = n as f64 / duration;
+                let over = samples.iter().filter(|&&ms| ms > 20.0).count() as f64 * 100.0 / n as f64;
+                let p99 = *samples.select_nth_unstable_by(n - 1 - n / 100, f32::total_cmp).1;
+                writeln!(self.file, "{seconds:.2},{fps:.2},{ms:.2},{},{},{},{},{},{},{},{},{},{},{},{},{},{seconds_window:.3},{average:.3},{p99:.3},{over:.4}",
                     fmt(v.lows.map(|l| 1000.0 / l.one_percent_ms)), fmt(v.lows.map(|l| l.longest_ms)),
                     fmt(full.gpu_percent), fmt(full.cpu.and_then(|c| c.busiest_thread)), full.ram >> 20,
                     full.vram.as_ref().map(|m| (m.used >> 20).to_string()).unwrap_or_default(),
@@ -623,7 +632,7 @@ mod sampler {
             let result = std::panic::catch_unwind(|| figures.view());
             if let (Some(writer), Ok(view)) = (&mut report, &result)
                 && figures.toggles == TOGGLES.load(Ordering::Acquire)
-                && writer.record(view, figures.last).is_err()
+                && writer.record(view, figures.last, &figures.minute).is_err()
             {
                 report = None;
                 tracing::warn!("U picatura: stopped writing the performance report");

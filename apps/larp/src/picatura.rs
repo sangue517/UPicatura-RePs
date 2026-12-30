@@ -1,96 +1,71 @@
-//! Per-process, opt-in experiments. Never edit the game's settings file.
-fn profile(name: &str) -> Option<&'static str> {
+//! Windows-only, process-local profiles. Old Test60 files cannot enable FG.
+fn profile(name: &str) -> &'static str {
     match name.trim() {
-        "smooth" => Some("smooth"),
-        "smooth2x" => Some("smooth2x"),
-        "smoothmenu" => Some("smoothmenu"),
-        "base" => Some("base"),
-        "gpu" => Some("gpu"),
-        "city" => Some("city"),
-        "quality" => Some("quality"),
-        _ => None,
+        "gpu50" => "gpu50",
+        "cpu50" => "cpu50",
+        "manual50" => "manual50",
+        "queue50" => "queue50",
+        _ => "start50",
     }
 }
 
 pub(super) fn start() {
-    let Some(local) = std::env::var_os("LOCALAPPDATA") else { return };
-    let path = std::path::PathBuf::from(local).join("U-picatura").join("test60.txt");
-    let Ok(text) = std::fs::read_to_string(path) else { return };
-    let Some(mode) = profile(&text) else { return };
+    let dir = std::env::var_os("LOCALAPPDATA")
+        .map(|p| std::path::PathBuf::from(p).join("U-picatura"));
+    let selected = dir.as_ref().and_then(|d| std::fs::read_to_string(d.join("v1.txt")).ok());
+    let mode = profile(selected.as_deref().unwrap_or_default());
     let set = |key: &str, value: &str| {
-        // SAFETY: Windows only, before application worker threads are started.
-        // Fixed ASCII names and values. The parent launcher is unaffected.
+        // SAFETY: this module is Windows-only and runs at startup.
         unsafe { std::env::set_var(key, value) };
     };
-    set("PICATURA_REPORT", mode);
-    let smooth = matches!(mode, "smooth" | "smooth2x" | "smoothmenu");
-    if smooth {
-        // Keep preload admission and memory checks in pipeline::make.
-        set("LARP_LAZY_PIPELINES", "0");
-        set("LARP_PRELOAD_NO_DEPTH", "auto");
-        set("LARP_CUT_PSO_PRELOAD", "1");
-        set("LARP_WARM_SIBLINGS", "1");
-        set("LARP_REFLEX", "on");
-        if let Ok(exe) = std::env::current_exe()
-            && let Some(root) = exe.parent()
-        {
-            for (var, folder, dll) in [
-                ("LARP_STREAMLINE_DIR", "streamline", "sl.interposer.dll"),
-                ("LARP_DLSS_PATH", "dlss", "nvngx_dlss.dll"),
-            ] {
-                let dir = root.join(folder);
-                if dir.join(dll).is_file() {
-                    // SAFETY: Windows-only startup, as above.
-                    unsafe { std::env::set_var(var, dir) };
-                }
+    set("LARP_FRAME_GENERATION", "off");
+    // No proxies are needed for native game frames.
+    for key in ["LARP_MFG_UNLOCKER", "LARP_DLSS_INT8_FG"] {
+        // SAFETY: Windows-only, startup, process-local environment.
+        unsafe { std::env::remove_var(key) };
+    }
+    if selected.is_some() && dir.as_ref().is_some_and(|p| p.is_dir()) {
+        set("PICATURA_REPORT", mode);
+    }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(root) = exe.parent()
+    {
+        for (var, folder, dll) in [
+            ("LARP_STREAMLINE_DIR", "streamline", "sl.interposer.dll"),
+            ("LARP_DLSS_PATH", "dlss", "nvngx_dlss.dll"),
+        ] {
+            let path = root.join(folder);
+            if path.join(dll).is_file() && std::env::var_os(var).is_none() {
+                // SAFETY: Windows-only, startup, process-local environment.
+                unsafe { std::env::set_var(var, path) };
             }
-        }
-        // Native RTX 4070 2x only. Do not mix with optional proxy loaders.
-        for var in ["LARP_MFG_UNLOCKER", "LARP_DLSS_INT8", "LARP_DLSS_INT8_FG"] {
-            // SAFETY: Windows-only startup, as above.
-            unsafe { std::env::remove_var(var) };
         }
     }
-    let fg = match mode {
-        "smoothmenu" => {
-            // SAFETY: Windows-only startup. Return these two choices to F10.
-            unsafe {
-                std::env::remove_var("LARP_FRAME_GENERATION");
-                std::env::remove_var("LARP_FRAME_GENERATOR");
-            }
-            "F10"
-        }
-        "smooth2x" => {
-            set("LARP_FRAME_GENERATOR", "dlss");
-            set("LARP_FRAME_GENERATION", "2x");
-            "DLSS 2x requested"
-        }
-        _ => {
-            set("LARP_FRAME_GENERATION", "off");
-            "off"
-        }
-    };
+    eprintln!("U picatura 1.0.0 | {mode} | FG off");
+    if mode == "manual50" { return; }
+    set("LARP_RESOLUTION", "1920x1080");
     set("LARP_FRAME_RATE", "60");
-    if mode != "base" {
-        set("LARP_UPSCALER", "dlss");
-        set("LARP_UPSCALER_SCALE", if mode == "quality" { "0.6666666666666666" } else { "0.58" });
-        set("LARP_RR", "off");
-    }
-    if mode == "city" {
-        set("LARP_DRAW_SCALE", "0.80");
-        set("LARP_CROWD_DENSITY", "0.75");
-        set("LARP_TRAFFIC_DENSITY", "0.85");
-    }
-    eprintln!("U picatura | {mode} | 60 fps target | FG {fg}");
+    set("LARP_UPSCALER", "dlss");
+    set("LARP_UPSCALER_SCALE", if mode == "gpu50" { "0.5" } else { "0.58" });
+    set("LARP_RR", "off");
+    set("LARP_VSYNC", "0");
+    set("LARP_REFLEX", "boost");
+    set("LARP_REFLEX_CPU_SLEEP", "auto");
+    set("LARP_PRESENT_MAX_INFLIGHT", if mode == "queue50" { "1" } else { "2" });
+    set("LARP_LAZY_PIPELINES", "0");
+    set("LARP_PRELOAD_NO_DEPTH", "auto");
+    set("LARP_CUT_PSO_PRELOAD", "1");
+    set("LARP_WARM_SIBLINGS", "1");
+    let cpu = mode == "cpu50";
+    set("LARP_SUBMIT_AHEAD", if cpu { "1" } else { "0" });
+    set("LARP_DRAW_SCALE", if cpu { "0.60" } else { "0.80" });
+    set("LARP_CROWD_DENSITY", if cpu { "0.50" } else { "0.75" });
+    set("LARP_TRAFFIC_DENSITY", if cpu { "0.65" } else { "0.85" });
 }
 
-#[cfg(test)]
 #[test]
 fn profiles_are_explicit() {
-    assert_eq!(profile("city\r\n"), Some("city"));
-    for mode in ["smooth", "smooth2x", "smoothmenu"] {
-        assert_eq!(profile(mode), Some(mode));
-    }
-    assert_eq!(profile(""), None);
-    assert_eq!(profile("other"), None);
+    assert_eq!(profile("smooth2x"), "start50");
+    assert_eq!(profile(""), "start50");
+    assert_eq!(profile("cpu50\r\n"), "cpu50");
 }
