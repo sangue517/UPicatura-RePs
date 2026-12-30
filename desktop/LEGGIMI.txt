@@ -1,9 +1,17 @@
-U picatura Desktop 1.2.0   |   Windows x64   |   30 dicembre 2026
+U picatura Desktop 1.2.1   |   Windows x64   |   30 dicembre 2026
 
-AGGIORNAMENTO 1.2.0
+AGGIORNAMENTO 1.2.1
+Origine per gli aggiornamenti https://github.com/sangue517/UPicatura-RePs
+Il launcher è 1.2.1 e il runner è 1.2.0. Se il runner risulta pronto,
+mantienilo. Verifica le cartelle con Checking. Le modifiche al README
+o al solo launcher non richiedono una nuova compilazione del runner.
+Il test locale funziona anche prima di pubblicare il nuovo launcher.
+In assenza della rete o se GitHub blocca il confronto, il controllo
+online può risultare parziale. Le copie già installate restano utilizzabili.
+
+PRIMA INSTALLAZIONE DEL RUNNER 1.2.0
 Il nuovo runner si compila in runner-120-r1. Prima di giocare o installare
-mod, apri Impostazioni e premi Installa dipendenze e runner. Mantieni la
-versione inclusa finché non hai aggiornato anche il repository online.
+mod, apri Impostazioni e premi Installa dipendenze e runner.
 La versione precedente rimane su disco. Per ritornare alla versione 1.1.1
 chiudi il launcher e apri il vecchio EXE, dopo aver scelto Fluido.
 
@@ -53,7 +61,7 @@ fallisce, controlla il registro sotto Impostazioni e interfaccia.log in
 usa vise-test.ps1 con il percorso assoluto dello ZIP ufficiale v1.2.2.
 
 PRIMO AVVIO
-Chiudi il vecchio launcher. Apri UPicatura-1.2.0.exe con il tuo account Windows.
+Chiudi il vecchio launcher. Apri UPicatura-1.2.1.exe con il tuo account Windows.
 Il file non è firmato digitalmente. L'app estrae i componenti in
 %LOCALAPPDATA%\UPicaturaDesktop e riutilizza le impostazioni del launcher
 precedente. Conserva una copia dei salvataggi su un disco separato.
@@ -131,6 +139,6 @@ Dal repository entra in desktop, esegui python3 pack.py .. poi sh build.sh.
 Runner.zip contiene il codice con l'opzione di compilazione PICATURA_SYSTEM_DX.
 Le licenze si trovano in LICENSE, Runner.zip, ui e wv. Riferimento tecnico
 https://github.com/isaac-btw/AmericasLauncher
-Per distribuire il launcher pubblica una release stabile launcher-v1.2.0 con
-UPicatura-1.2.0.exe e il relativo ZIP sorgenti. Le versioni successive devono
+Per distribuire il launcher pubblica una release stabile launcher-v1.2.1 con
+UPicatura-1.2.1.exe e il relativo ZIP sorgenti. Le versioni successive devono
 aumentare il numero di versione e mantenere il formato di tag e file.

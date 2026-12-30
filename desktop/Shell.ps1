@@ -89,7 +89,7 @@ function Launch($action){
   if(($list|Where-Object enabled).name -contains 'Kerosene.asi'){throw 'Usa il profilo Kerosene dedicato o disattiva Kerosene.asi nella cartella Standard.'}
  }
  if($action -eq 'Setup' -and !(Warn 'Installare o riparare il runner? WinGet potra installare Git, Rust, Visual Studio e Windows SDK accettandone le licenze. Servono Internet e spazio su disco.')){return}
- if($action -eq 'Update' -and !(Warn 'Scaricare, compilare ed eseguire il commit controllato di casperfiveoneseven-debug/demotest-launcer-brow? WinGet potra installare dipendenze accettandone le licenze.')){return}
+ if($action -eq 'Update' -and !(Warn 'Scaricare, compilare ed eseguire il commit controllato di sangue517/UPicatura-RePs? WinGet potra installare dipendenze accettandone le licenze.')){return}
  if($action -eq 'Undo' -and !(Warn 'Tornare alla versione precedente del runner?')){return}
  if($action -eq 'Desktop' -and !(Warn 'Scaricare e verificare il launcher aggiornato? Dovrai aprire il nuovo EXE dopo aver chiuso questo.')){return}
  WriteState $settings $cfg
@@ -230,7 +230,7 @@ try{
  $env:PATH="$root\wv;$env:PATH"
  foreach($dll in 'Core','WinForms'){[void][Reflection.Assembly]::LoadFrom("$root\wv\Microsoft.Web.WebView2.$dll.dll")}
  $form=[Windows.Forms.Form]::new()
- $form.Text='U picatura 1.2.0'
+ $form.Text='U picatura 1.2.1'
  $form.MinimumSize=[Drawing.Size]::new(940,600)
  $form.StartPosition='CenterScreen'
  $form.BackColor=[Drawing.Color]::FromArgb(7,12,23)

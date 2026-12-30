@@ -1,9 +1,9 @@
-$repos=@{vise='letilav0/VISE';kerosene='ACDevkit/Kerosene';modmee='Modmee/modmee-character-editor';launcher='casperfiveoneseven-debug/demotest-launcer-brow'}
+$repos=@{vise='letilav0/VISE';kerosene='ACDevkit/Kerosene';modmee='Modmee/modmee-character-editor';launcher='sangue517/UPicatura-RePs'}
 function ViseReady {return ([IO.File]::Exists("$vp\vise_core.dll") -and [IO.File]::Exists("$vp\xinput1_4.dll"))}
 function KReady {return ([IO.File]::Exists("$kp\mods\Kerosene.asi") -and [IO.File]::Exists("$kp\mods\ViceHook.dll") -and [IO.File]::Exists("$kp\xinput1_4.dll"))}
 function Versions($id,[bool]$fresh=$false){
  if(!$repos.ContainsKey($id)){throw 'Repository non abilitata'}
- $cache="$root\release-$id.json"
+ $cache=if($id -eq 'launcher'){"$root\release-upicatura-reps.json"}else{"$root\release-$id.json"}
  $stored=ReadState $cache $null
  if(!$fresh -and $stored -and (Get-Date).ToUniversalTime().Ticks-[long]$stored.ticks -lt 6000000000){return $stored.items}
  $uri='https://api.github.com/repos/'+$repos[$id]+'/releases?per_page=50'

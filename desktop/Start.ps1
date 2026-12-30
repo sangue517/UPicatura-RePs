@@ -97,7 +97,7 @@ try{
    }elseif($why -eq 'Update' -and !$r.commit){
     $q='GitHub non verificabile. Verifica la connessione e la presenza di Git.'
    }elseif($r.update -or ($why -eq 'Update' -and $ui.Version.Text -notmatch 'GITHUB')){
-    $q="Vuoi compilare ed eseguire il runner da GitHub? Il cambio avviene dopo il test DirectX.`ncasperfiveoneseven-debug/demotest-launcer-brow   /   $($r.commit.Substring(0,12))`n$terms"
+    $q="Vuoi compilare ed eseguire il runner da GitHub? Il cambio avviene dopo il test DirectX.`nsangue517/UPicatura-RePs   /   $($r.commit.Substring(0,12))`n$terms"
     $script:decision='Update'
    }elseif($r.repair){
     $q="Vuoi installare o riparare i componenti mancanti e compilare il runner?`n$terms"

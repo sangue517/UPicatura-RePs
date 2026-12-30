@@ -73,6 +73,7 @@ function perf(){
  '</div><div class="card"><h2>Strumenti</h2><p>Frame generation disattivata nei profili. Prepara la cache prima della partita e confronta i tempi dei frame nei report.</p><div class="actions">'+run('Warm','Prepara cache','Cpu')+run('Test','Test DirectX','Monitor')+openDir('diagnostics','Diagnostica')+openDir('f9','Dati F9')+'</div></div>';
 }
 const notesData=[
+ ['1.2.1','30 dicembre 2026','Fix','Aggiornamenti da sangue517/UPicatura-RePs. Le modifiche al launcher o al README non richiedono una nuova compilazione del runner.'],
  ['1.2.0','30 dicembre 2026','Performance','Margine 60 regola il carico della scena. I nuovi report distinguono i frame avviati dagli intervalli fra chiamate Present riuscite.'],
  ['1.1.1','30 dicembre 2026','Fix','Finestra Windows massimizzata e installazione VISE con verifica dei file e backup del profilo precedente.'],
  ['1.1.0','30 dicembre 2026','Nuovo','Interfaccia a schermo intero, salvataggi, catalogo e profili separati per VISE e Kerosene.'],

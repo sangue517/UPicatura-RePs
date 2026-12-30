@@ -6,7 +6,7 @@ $src=Join-Path $root 'runner-120-r1'
 $bin=Join-Path $src 'target\release'
 $pref=Join-Path $root 'modalita.txt'
 $utf=[Text.UTF8Encoding]::new($false)
-$repo='https://github.com/casperfiveoneseven-debug/demotest-launcer-brow.git'
+$repo='https://github.com/sangue517/UPicatura-RePs.git'
 $stateFile=Join-Path $root 'runners120.json'
 $pending=Join-Path $root 'commit.txt'
 function SaveState($current,$previous){
@@ -152,7 +152,7 @@ try{
   Paths
  }
  $win=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
- Note "U picatura Desktop 1.2.0   $Action   Windows $($win.CurrentBuild).$($win.UBR)"
+ Note "U picatura Desktop 1.2.1   $Action   Windows $($win.CurrentBuild).$($win.UBR)"
  if($Action -in 'Play','Warm'){ValidateGame $cfg}
  Get-ChildItem Env: | Where-Object Name -like 'LARP_*' | ForEach-Object {[Environment]::SetEnvironmentVariable($_.Name,$null,'Process')}
  $env:PATH="$env:USERPROFILE\.cargo\bin;$env:PATH"
@@ -186,10 +186,10 @@ try{
   }
   [IO.File]::WriteAllText($modlog,"Test DirectX prima del caricamento delle mod."+[Environment]::NewLine,$utf)
  }
- if($Action -in 'Audit','Desktop'){
+ if($Action -in 'Audit','Desktop','Check','Update'){
   . "$root\Health.ps1"
-  if($Action -eq 'Audit'){Audit}else{DownloadDesktop}
-  exit 0
+  if($Action -eq 'Audit'){Audit;exit 0}
+  if($Action -eq 'Desktop'){DownloadDesktop;exit 0}
  }
  if($Action -eq 'Undo'){
   if(!$previous){throw 'Nessuna versione precedente disponibile.'}
@@ -203,8 +203,7 @@ try{
   $sha=CheckRemote
   Note "Runner locale - $active"
   Note "GitHub main - $sha"
-  if($sha -eq '3e6897c01731f317fd1b4500128cc38a664eb86f6c307a299297192434389920' -and $active -eq 'runner-120-r1'){Note 'GitHub e ancora alla 1.0.0. Conservata la versione inclusa.';exit 0}
-  if($active.StartsWith("github-$($sha.Substring(0,16))-") -and [IO.File]::Exists("$bin\picatura-Agility.exe") -and (& git.exe -C $src rev-parse HEAD) -ceq $sha){Note 'Runner gia aggiornato.';exit 0}
+  if(!(RunnerUpdateAvailable $sha)){Note 'Runner allineato. Nessun aggiornamento necessario.';exit 0}
   if($Action -eq 'Check'){
    [IO.File]::WriteAllText($pending,$sha)
    Note 'Versione GitHub diversa dalla copia locale. Premi Aggiorna runner per installarla.'
