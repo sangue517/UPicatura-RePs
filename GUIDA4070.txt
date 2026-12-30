@@ -1,0 +1,24 @@
+U picatura 0.0.1 | RTX 4070 | profili di prova
+1. Nel Codespace, dalla radice pulita del progetto, applica U-picatura-4070.patch con git apply.
+2. Aggiorna i sorgenti in Americas Launcher e compila. Chiudi gioco e launcher.
+3. Su Windows estrai tutto lo ZIP. Esegui Installa4070.cmd dalla cartella estratta.
+   Prima verifica la destinazione. Si usa il downloader della base con controllo
+   SHA-256 e firma per le DLL. I runtime presenti vengono copiati in un backup locale.
+   Se un download fallisce, non avviare il gioco fino al completamento o ripristino.
+   Per ripristinare, a gioco chiuso sposta altrove le tre cartelle installate e
+   ricopia le eventuali cartelle originali dalla directory di backup indicata.
+4. Scegli 8 per richiedere DLSS FG 2x, 7 per misurare gli FPS reali senza FG,
+   oppure 9 per scegliere il generatore e la FG in F10. Dopo la prima installazione
+   basta eseguire Test60.cmd e riavviare il gioco. 5 annulla gli override al riavvio.
+   Le scelte 1-4 restano i precedenti test senza FG.
+5. Le opzioni 7-9 usano DLSS Balanced, RR off, Reflex on, cap 60 sul gioco,
+   precaricamento delle pipeline già usate, previsione per scene e varianti.
+   Restano i controlli sulla disponibilità di memoria della base. Nessun limite
+   fisso sulla RAM. Non eliminare le cache. Possibili avvio più lungo e uso RAM maggiore.
+6. Dopo un primo passaggio di riscaldamento, confronta lo stesso tratto di 120 s
+   con F9 completo. Prova 2 contro 7 per confrontare i profili, poi 7 contro 8.
+   Cambiano anche Reflex e la scelta dei runtime tra 2 e 7. Usa 6 per aprire i CSV.
+   fps = frame del gioco, displayed_fps_est = stima tramite presentazioni con FG.
+   Se fg_detected rimane false durante il gioco, controlla il log Streamline.
+   worst_ms è il frame peggiore nell'ultimo minuto. Non basta guardare la media.
+   L'installazione di DLL non garantisce supporto del driver o prestazioni.

@@ -584,12 +584,12 @@ mod sampler {
         impl Report {
             pub(super) fn open() -> Option<Self> {
                 let mode = std::env::var("PICATURA_REPORT").ok()?;
-                if !matches!(mode.as_str(), "base" | "gpu" | "city" | "quality") { return None; }
+                if !matches!(mode.as_str(), "base" | "gpu" | "city" | "quality" | "smooth" | "smooth2x" | "smoothmenu") { return None; }
                 let folder = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("U-picatura");
                 let ts = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
                 let path = folder.join(format!("{mode}-{ts}-{}.csv", std::process::id()));
                 let mut file = std::fs::File::create_new(path).ok()?;
-                writeln!(file, "seconds,fps,ms,low1_fps,worst_ms,gpu_pct,thread_pct,private_ram_mib,vram_mib,queued,render,output,fg_detected").ok()?;
+                writeln!(file, "seconds,fps,ms,low1_fps,worst_ms,gpu_pct,thread_pct,private_ram_mib,vram_mib,queued,render,output,fg_detected,displayed_fps_est,fg_ratio,pipelines_making").ok()?;
                 Some(Self { file, start: None, last: None })
             }
 
@@ -600,12 +600,14 @@ mod sampler {
                 let seconds = now.saturating_duration_since(*self.start.get_or_insert(now)).as_secs_f32();
                 let fmt = |x: Option<f32>| x.filter(|x| x.is_finite()).map(|x| format!("{x:.2}")).unwrap_or_default();
                 let dims = |[w,h]: [u32;2]| format!("{w}x{h}");
-                writeln!(self.file, "{seconds:.2},{fps:.2},{ms:.2},{},{},{},{},{},{},{},{},{},{}",
+                let generated = v.frame_generation.as_ref();
+                writeln!(self.file, "{seconds:.2},{fps:.2},{ms:.2},{},{},{},{},{},{},{},{},{},{},{},{},{}",
                     fmt(v.lows.map(|l| 1000.0 / l.one_percent_ms)), fmt(v.lows.map(|l| l.longest_ms)),
                     fmt(full.gpu_percent), fmt(full.cpu.and_then(|c| c.busiest_thread)), full.ram >> 20,
                     full.vram.as_ref().map(|m| (m.used >> 20).to_string()).unwrap_or_default(),
                     full.pipelines.queued, v.render.map(|r| dims(r.0)).unwrap_or_default(),
-                    v.render.map(|r| dims(r.1)).unwrap_or_default(), v.frame_generation.is_some())
+                    v.render.map(|r| dims(r.1)).unwrap_or_default(), generated.is_some(),
+                    fmt(generated.map(|g| g.fps)), fmt(generated.map(|g| g.ratio)), full.pipelines.making)
             }
         }
     }
