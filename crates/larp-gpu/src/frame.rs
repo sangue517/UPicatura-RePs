@@ -17,6 +17,8 @@ use std::time::{Duration, Instant};
 use crate::object::{HRESULT, S_FALSE, S_OK, This};
 
 pub mod mip_limits;
+pub mod cadence;
+mod guard;
 
 /// What a wait returns when its time is up first.
 const TIMEOUT: HRESULT = S_FALSE;
@@ -47,13 +49,22 @@ fn sleep_spin_split(wait: Duration) -> (Duration, Duration) {
 /// Measure actual blocking against the original target, including coarse overshoot.
 fn wait_until(deadline: Instant, mut now: impl FnMut() -> Instant, sleep: impl FnOnce(Duration)) -> (Duration, Duration) {
     let began = now();
-    let (coarse, _) = sleep_spin_split(deadline.saturating_duration_since(began));
+    let remaining = deadline.saturating_duration_since(began);
+    let adaptive = guard::enabled();
+    let coarse = if adaptive {
+        remaining.saturating_sub(guard::margin())
+    } else {
+        sleep_spin_split(remaining).0
+    };
     if !coarse.is_zero() {
         sleep(coarse);
     }
     let mut end = began;
     if end < deadline {
         end = now();
+        if adaptive && !coarse.is_zero() {
+            guard::update(end.saturating_duration_since(began).saturating_sub(coarse));
+        }
         while end < deadline {
             std::hint::spin_loop();
             end = now();
@@ -242,6 +253,15 @@ pub(crate) extern "system" fn schedule(
     S_OK
 }
 
+// Only a single atomic maximum is shared with the diagnostic sampler.
+static MAX_GAP_US: AtomicU64 = AtomicU64::new(0);
+thread_local! {
+    static PREV_SAMPLE: std::cell::Cell<Option<Instant>> = const { std::cell::Cell::new(None) };
+}
+pub fn take_gap_us() -> u64 {
+    MAX_GAP_US.swap(0, Ordering::Relaxed)
+}
+
 /// Frames begun so far (frame waits that ended).
 pub fn current() -> u64 {
     FRAME.load(Ordering::Relaxed)
@@ -401,6 +421,15 @@ pub(crate) extern "system" fn wait(
     if issues_token(kind, hr, flags) {
         // Tokens count frames (consecutive), not ticks.
         let frame = FRAME.fetch_add(1, Ordering::Relaxed) + 1;
+        static MONITOR: OnceLock<bool> = OnceLock::new();
+        if *MONITOR.get_or_init(|| std::env::var_os("PICATURA_METRICS").is_some()) {
+            PREV_SAMPLE.with(|prev| {
+                let t = Instant::now();
+                if let Some(last) = prev.replace(Some(t)) {
+                    MAX_GAP_US.fetch_max(t.duration_since(last).as_micros() as u64, Ordering::Relaxed);
+                }
+            });
+        }
         // The title's frame as it begins one: the origin event's new token.
         larp_tracy::frame_mark_named!("title frame (origin event)");
         crate::host::tick();

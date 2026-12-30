@@ -18,6 +18,7 @@ struct HookTargets {
 }
 
 struct PopulationState {
+    budget: AtomicU32,
     crowd_scale_bits: AtomicU32,
     crowd_cap_scale_bits: AtomicU32,
     traffic_scale_bits: AtomicU32,
@@ -38,6 +39,7 @@ fn clamp_scale(scale: Option<f32>) -> f32 {
 impl PopulationState {
     const fn new() -> Self {
         Self {
+            budget: AtomicU32::new(100),
             crowd_scale_bits: AtomicU32::new(1.0_f32.to_bits()),
             crowd_cap_scale_bits: AtomicU32::new(1.0_f32.to_bits()),
             traffic_scale_bits: AtomicU32::new(1.0_f32.to_bits()),
@@ -64,6 +66,15 @@ impl PopulationState {
     fn mark_hooked(&self, crowd: bool, traffic: bool) {
         self.crowd_hooked.store(crowd, Ordering::Release);
         self.traffic_hooked.store(traffic, Ordering::Release);
+        self.sync_targets();
+    }
+
+    fn budget(&self) -> f32 {
+        self.budget.load(Ordering::Acquire) as f32 / 100.0
+    }
+
+    fn set_budget(&self, percent: u8) {
+        self.budget.store(u32::from(percent.clamp(75, 100)), Ordering::Release);
         self.sync_targets();
     }
 
@@ -98,7 +109,7 @@ impl PopulationState {
 
     fn effective_crowd(&self) -> f32 {
         if self.is_crowd_hooked() {
-            self.crowd()
+            self.crowd() * self.budget()
         } else {
             1.0
         }
@@ -106,7 +117,7 @@ impl PopulationState {
 
     fn effective_crowd_cap(&self) -> f32 {
         if self.is_crowd_hooked() {
-            self.crowd_cap()
+            self.crowd_cap() * self.budget()
         } else {
             1.0
         }
@@ -128,7 +139,7 @@ impl PopulationState {
 
     fn effective_traffic(&self) -> f32 {
         if self.is_traffic_hooked() {
-            self.traffic()
+            self.traffic() * self.budget()
         } else {
             1.0
         }
@@ -204,9 +215,30 @@ pub fn traffic_status() -> String {
     STATE.traffic_status()
 }
 
+/// Adjust only the ambient multipliers. Keep the requested F10 values and
+/// unavailable hooks untouched. The result indicates which groups are active.
+pub fn ambient_budget(percent: u8) -> (bool, bool) {
+    STATE.set_budget(percent);
+    (STATE.is_crowd_hooked(), STATE.is_traffic_hooked())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn budget_preserves_user_settings_and_missing_hooks() {
+        let s = PopulationState::new();
+        s.set_crowd(Some(0.6));
+        s.set_traffic(Some(0.8));
+        s.mark_hooked(true, false);
+        s.set_budget(1);
+        assert!((s.effective_crowd() - 0.45).abs() < 1e-6);
+        assert_eq!(s.effective_traffic(), 1.0);
+        assert_eq!(s.crowd(), 0.6);
+        s.set_budget(100);
+        assert_eq!(s.effective_crowd(), 0.6);
+    }
 
     #[test]
     fn crowd_and_traffic_scales_clamp_safely() {

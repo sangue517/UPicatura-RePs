@@ -86,8 +86,17 @@ fn load_folders(folders: Vec<Vec<PathBuf>>, mut load: impl FnMut(&Path) -> Resul
             }
         }
     };
+    // A name-only priority list. Never open a path from the list.
+    let order = std::env::var_os("PICATURA_ORDER")
+        .and_then(|path| std::fs::read_to_string(path).ok()).unwrap_or_default();
+    let ranks: Vec<_> = order.lines().map(str::to_ascii_lowercase).collect();
     for mut files in folders {
         files.sort();
+        if !ranks.is_empty() {
+            files.sort_by_cached_key(|path| {
+                lower(path).and_then(|name| ranks.iter().position(|n| n == &name)).unwrap_or(usize::MAX)
+            });
+        }
         let host = files
             .iter()
             .find(|p| lower(p).is_some_and(|n| ASI_HOSTS.contains(&n.as_str()) && !seen.contains(&n)))

@@ -439,6 +439,8 @@ fn main() -> Result<()> {
         } => {
             // Mods load before the title is mapped and started, as LarpCity's do.
             if execute {
+                #[cfg(windows)]
+                picatura::telemetry();
                 mods::start_ultrawide(exe.parent());
                 mods::load_mods();
             }

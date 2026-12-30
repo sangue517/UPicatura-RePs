@@ -19502,6 +19502,7 @@ fn leave_dxgi_fullscreen(swap_chain: &IDXGISwapChain3) {
 /// said once for each result, since a swap chain that shows nothing says
 /// why only there.
 pub(crate) fn presented(result: windows::core::HRESULT) {
+    if result.0 == 0 { crate::frame::cadence::presented(); }
     crate::overlay::perf::presented();
     if result.0 == 0 {
         return;

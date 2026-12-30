@@ -1,0 +1,136 @@
+U picatura Desktop 1.2.0   |   Windows x64   |   30 dicembre 2026
+
+AGGIORNAMENTO 1.2.0
+Il nuovo runner si compila in runner-120-r1. Prima di giocare o installare
+mod, apri Impostazioni e premi Installa dipendenze e runner. Mantieni la
+versione inclusa finché non hai aggiornato anche il repository online.
+La versione precedente rimane su disco. Per ritornare alla versione 1.1.1
+chiudi il launcher e apri il vecchio EXE, dopo aver scelto Fluido.
+
+PROVA MARGINE 60
+Seleziona Prestazioni > Margine 60 · Test. Usa Prepara cache con il gioco
+chiuso. Avvia la storia, fai un primo passaggio di riscaldamento e ripeti
+lo stesso percorso per 90 secondi. Per il confronto usa RTX 4070 · Fluido.
+Prova inizialmente con le mod disattivate. Usa lo stesso salvataggio, ora
+del gioco, punto di partenza e inquadratura. Alterna i due profili per tre
+prove ciascuno e confronta anche qualità visiva e comparsa degli oggetti.
+
+Il profilo sperimentale richiede Series S, uscita 1080p e DLSS al 50%
+se disponibile, obiettivo 60, FG disattivata e Reflex On senza Boost.
+La distanza richiesta scende dal 70 al 60%, la folla parte dal 60% e
+il traffico dal 70%. Il fattore ambientale si adegua a passi di 5 punti,
+tra 75 e 100% di questi valori, solo se il gioco supporta i relativi hook.
+Il numero mostrato è la richiesta del controller. Non equivale alla
+percentuale di veicoli realmente comparsi. Le impostazioni F10 restano
+separate. Non c'è un limite fisso al consumo, alla RAM o al carico GPU.
+
+Il controller attende almeno 4 secondi di scena riconosciuta come mondo
+dal runner. Reagisce dopo 4 campioni con almeno un quinto degli intervalli
+sopra 18,5 ms o con utilizzo GPU rilevato dal sistema almeno al 92%.
+Attende cinque campioni fra gli interventi. Risale solo dopo 12 campioni
+leggeri. Il sensore GPU può includere altre app e viene campionato circa
+ogni tre secondi. Se manca, resta la regolazione sui tempi di Present.
+La coda di presentazione conserva il limite di due. Il margine di attesa
+attiva della CPU si calibra su 64 sospensioni, fra 0,45 e 1,5 ms.
+Non cambiano tensioni, limiti di potenza, ventole o protezioni termiche.
+
+Apri Prestazioni > Diagnostica per i file JSONL. La sezione present riporta
+il ritmo delle chiamate DXGI Present riuscite e la durata in ms fra esse.
+p95 e p99 si riferiscono al singolo campione di circa un secondo, max è
+il picco e over25 il numero di intervalli sopra 25 ms. world indica la
+classificazione euristica della scena. I campioni incompleti possono avere
+present nullo. Confronta il ritmo, i picchi e il numero di scatti nella
+stessa scena. La misura non garantisce la visualizzazione sul monitor.
+L'obiettivo di 60 FPS richiede in media 16,67 ms a frame. Un picco isolato
+non basta per diagnosticare un problema hardware o un limite di rendering.
+
+Il launcher parte come finestra massimizzata con i controlli di Windows.
+La conferma di VISE appare nel launcher. Il profilo viene preparato in
+una cartella temporanea dal bundle Windows x64 senza avviare script esterni.
+La copia precedente resta in Profili/VISE-backup-... . Se l'installazione
+fallisce, controlla il registro sotto Impostazioni e interfaccia.log in
+%LOCALAPPDATA%\UPicaturaDesktop se presente. Per il test del bundle
+usa vise-test.ps1 con il percorso assoluto dello ZIP ufficiale v1.2.2.
+
+PRIMO AVVIO
+Chiudi il vecchio launcher. Apri UPicatura-1.2.0.exe con il tuo account Windows.
+Il file non è firmato digitalmente. L'app estrae i componenti in
+%LOCALAPPDATA%\UPicaturaDesktop e riutilizza le impostazioni del launcher
+precedente. Conserva una copia dei salvataggi su un disco separato.
+Servono Windows PowerShell 5.1, .NET Framework 4.8 e Microsoft Edge WebView2
+Runtime x64. Senza WebView2 resta disponibile l'interfaccia WPF di base.
+Se vedi la vecchia grafica verifica startup.log e installa il runtime da
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+In Impostazioni scegli cartella ed EXE del gioco, poi Installa dipendenze
+e runner. Il primo setup compila il runner incluso dai sorgenti. Richiede
+Internet, WinGet, spazio libero, Visual Studio C++ e Windows SDK, Git e Rust
+1.98.1 MSVC x64. Può richiedere diversi minuti e conferme di Windows.
+L'eseguibile del gioco e i file del gioco non sono inclusi.
+Checking verifica i file locali e le cartelle. Controlla aggiornamenti
+verifica anche strumenti, runtime, commit del runner e release del launcher.
+Con DirectX automatico, in caso di 0x887E0003 viene tentata una seconda build
+senza gli export Agility. Non spostare DLL tra runner diversi.
+
+HOME E PRESTAZIONI
+Video incorporato da https://www.youtube.com/watch?v=MvoFAhD6DQ0
+La Home contatta YouTube se il video è attivo. È muto all'avvio, con poster
+locale se la rete, il consenso o le regole del video bloccano la riproduzione.
+Disattivalo nelle impostazioni per evitare queste richieste. Durante la
+partita e nelle altre viste il player non è caricato. F11 massimizza o ripristina la finestra,
+Alt+1 fino ad Alt+6 cambia sezione, Ctrl+B comprime il menu.
+Il profilo Fluido usa Series S, 1080p e DLSS al 50% quando disponibile.
+Nessuna frame generation. Prepara cache serve a ridurre le compilazioni
+durante la partita. Lascia terminare l'operazione e confronta due passaggi
+sullo stesso percorso a parità di mod, prima con Fluido, poi con Stabile 40.
+Non sono garantiti miglioramenti, un limite rigido di RAM o una latenza.
+
+SESSIONI E PRIVACY
+Ferma gioco richiede la chiusura del processo avviato dal launcher. Salva
+prima di uscire. Dopo 11 secondi puoi forzare l'uscita, con rischio di perdere
+progressi. Il totale parte dalle sessioni misurate da questa versione.
+I report JSONL sono in logs/diagnostics nel gioco oppure in diagnostics
+sotto i log configurati. Un campione al secondo registra FPS stimati dai
+token del runner, massimo intervallo per thread, utilizzo e temperature.
+Il report segnala gap sopra 50 ms, cali sotto 30 FPS o oltre il 25% dopo
+l'avvio e picchi CPU, GPU o RAM. Uscita e mod richieste sono registrate.
+Non misura l'input lag né conferma il caricamento effettivo di ogni plugin.
+Sensori ogni 3 secondi circa. CPU e RAM tramite CIM, GPU NVIDIA via
+nvidia-smi, temperature aggiuntive tramite LibreHardwareMonitor WMI se
+già disponibile. N/D indica dati non disponibili. Registri e backup sono
+locali e possono contenere dati personali. Elimina manualmente quelli vecchi.
+
+SALVATAGGI E MOD
+Scegli come Dati la cartella che contiene le cartelle ID del gioco.
+Cambiare percorso non sposta file. Importa saves richiede la cartella
+saves completa. Verifica gli slot in anteprima. La copia precedente è
+in <Dati>/<ID>/.backup/<data>/saves. Per ripristinarla importala di nuovo.
+Vengono controllati struttura, manifest e presenza dei blob, senza giudicare
+il contenuto della partita. La rinomina è un alias nel launcher. La percentuale
+è mostrata solo se il titolo include esplicitamente il progresso della storia.
+Il profilo Standard usa DLL e ASI nella cartella scelta. L'ordine manuale
+vale entro la cartella e rispetta la precedenza di ViceHook sugli ASI.
+Usa un solo profilo. Installa Kerosene usa ViceHook e il menu F4 nella
+storia. VISE è richiesto per Modmee. Le installazioni possono abilitare
+il profilo selezionato. Non importare gli stessi loader nella cartella Standard.
+Le mod eseguono codice di terzi. Controlla origine, tag e prerelease prima
+di confermare. Un digest verifica il file, non la sicurezza del codice.
+Prima delle installazioni, degli aggiornamenti e delle rimozioni il launcher
+copia i salvataggi presenti nella cartella Backup. Le rimozioni archiviano i
+componenti gestiti in .rimossi vicino ai file. Eventuali dati di installatori
+esterni possono rimanere. Gli aggiornamenti automatici riguardano il catalogo.
+I file locali privi di repository vanno controllati a mano. In caso di limite
+GitHub riprova più tardi. Il catalogo può mostrare informazioni in cache.
+https://github.com/letilav0/VISE
+https://github.com/ACDevkit/Kerosene
+https://github.com/Modmee/modmee-character-editor
+
+SVILUPPO
+Dallo ZIP sorgenti, estrai e usa sh build.sh con Python 3 e Zig 0.13.0.
+Dal repository entra in desktop, esegui python3 pack.py .. poi sh build.sh.
+Runner.zip contiene il codice con l'opzione di compilazione PICATURA_SYSTEM_DX.
+Le licenze si trovano in LICENSE, Runner.zip, ui e wv. Riferimento tecnico
+https://github.com/isaac-btw/AmericasLauncher
+Per distribuire il launcher pubblica una release stabile launcher-v1.2.0 con
+UPicatura-1.2.0.exe e il relativo ZIP sorgenti. Le versioni successive devono
+aumentare il numero di versione e mantenere il formato di tag e file.

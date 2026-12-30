@@ -576,7 +576,8 @@ mod sampler {
         use larp_overlay::PerfView;
 
         pub(super) struct Report {
-            file: std::fs::File,
+            file: std::io::BufWriter<std::fs::File>,
+            scratch: Vec<f32>,
             start: Option<Instant>,
             last: Option<Instant>,
         }
@@ -584,13 +585,13 @@ mod sampler {
         impl Report {
             pub(super) fn open() -> Option<Self> {
                 let mode = std::env::var("PICATURA_REPORT").ok()?;
-                if !matches!(mode.as_str(), "start50" | "cpu50" | "gpu50" | "queue50" | "manual50") { return None; }
+                if !matches!(mode.as_str(), "smooth4070" | "steady40" | "start50" | "cpu50" | "gpu50" | "queue50" | "manual50") { return None; }
                 let folder = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("U-picatura");
                 let ts = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
                 let path = folder.join(format!("{mode}-{ts}-{}.csv", std::process::id()));
                 let mut file = std::fs::File::create_new(path).ok()?;
                 writeln!(file, "seconds,fps,ms,low1_fps,worst_ms,gpu_pct,thread_pct,private_ram_mib,vram_mib,queued,render,output,fg_detected,displayed_fps_est,fg_ratio,pipelines_making,window_s,window_fps,p99_ms,over20_pct").ok()?;
-                Some(Self { file, start: None, last: None })
+                Some(Self { file: std::io::BufWriter::new(file), scratch: Vec::new(), start: None, last: None })
             }
 
             pub(super) fn record(&mut self, v: &PerfView, now: Instant, history: &std::collections::VecDeque<f32>) -> io::Result<()> {
@@ -602,7 +603,9 @@ mod sampler {
                 let dims = |[w,h]: [u32;2]| format!("{w}x{h}");
                 let generated = v.frame_generation.as_ref();
                 // Only on the F9 worker, at most once per second. Count title frames.
-                let mut samples: Vec<f32> = history.iter().copied().collect();
+                let samples = &mut self.scratch;
+                samples.clear();
+                samples.extend(history.iter().copied());
                 let n = samples.len();
                 let duration = samples.iter().map(|&x| f64::from(x)).sum::<f64>() / 1000.0;
                 if n == 0 || !duration.is_finite() || duration <= 0.0 { return Ok(()); }
@@ -616,7 +619,8 @@ mod sampler {
                     full.vram.as_ref().map(|m| (m.used >> 20).to_string()).unwrap_or_default(),
                     full.pipelines.queued, v.render.map(|r| dims(r.0)).unwrap_or_default(),
                     v.render.map(|r| dims(r.1)).unwrap_or_default(), generated.is_some(),
-                    fmt(generated.map(|g| g.fps)), fmt(generated.map(|g| g.ratio)), full.pipelines.making)
+                    fmt(generated.map(|g| g.fps)), fmt(generated.map(|g| g.ratio)), full.pipelines.making)?;
+                self.file.flush()
             }
         }
     }
