@@ -1,4 +1,4 @@
-U picatura 0.0.1 | RTX 4070 | profili di prova
+U picatura 0.0.5 | RTX 4070 | profili di prova
 1. Nel Codespace, dalla radice pulita del progetto, applica U-picatura-4070.patch con git apply.
 2. Aggiorna i sorgenti in Americas Launcher e compila. Chiudi gioco e launcher.
 3. Su Windows estrai tutto lo ZIP. Esegui Installa4070.cmd dalla cartella estratta.

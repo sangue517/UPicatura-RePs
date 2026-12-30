@@ -1,4 +1,4 @@
-# U picatura demo vers. 0.0.1
+# U picatura demo vers. 0.0.5
 
 <img src="launcher/public/u-picatura.png" alt="U picatura" width="260">
 
