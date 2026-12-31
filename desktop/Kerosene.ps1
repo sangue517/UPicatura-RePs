@@ -96,6 +96,7 @@ function StartTitle([string]$mode){
  if($special -and $useVISE){throw 'Seleziona un solo profilo mod'}
  if($useVISE){
   if(!(ViseReady)){throw 'Installa VISE prima di avviare questo profilo.'}
+  if([IO.File]::Exists("$vp\mods\ViceHook.dll") -or [IO.File]::Exists("$vp\mods\Kerosene.asi")){throw 'Loader o plugin duplicato in VISE/mods. Usa plugins.'}
   $profileDir=$vp
   StageProfile $mode
   $dir=$vp

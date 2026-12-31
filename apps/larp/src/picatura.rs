@@ -1,25 +1,7 @@
-//! Windows-only, process-local profiles. Old Test60 files cannot enable FG.
 mod budget;
 
-fn profile(name: &str) -> &'static str {
-    match name.trim() {
-        "adaptive60" => "adaptive60",
-        "smooth4070" => "smooth4070",
-        "steady40" => "steady40",
-        "gpu50" => "gpu50",
-        "cpu50" => "cpu50",
-        "manual50" => "manual50",
-        "queue50" => "queue50",
-        _ => "start50",
-    }
-}
-
 pub(super) fn start() {
-    let dir = std::env::var_os("LOCALAPPDATA")
-        .map(|p| std::path::PathBuf::from(p).join("U-picatura"));
-    let selected = std::env::var("PICATURA_PROFILE").ok()
-        .or_else(|| dir.as_ref().and_then(|d| std::fs::read_to_string(d.join("v1.txt")).ok()));
-    let mode = profile(selected.as_deref().unwrap_or_default());
+    let mode = "qhd60";
     let set = |key: &str, value: &str| {
         // SAFETY: this module is Windows-only and runs at startup.
         unsafe { std::env::set_var(key, value) };
@@ -30,9 +12,8 @@ pub(super) fn start() {
         // SAFETY: Windows-only, startup, process-local environment.
         unsafe { std::env::remove_var(key) };
     }
-    if selected.is_some() && dir.as_ref().is_some_and(|p| p.is_dir()) {
-        set("PICATURA_REPORT", mode);
-    }
+    set("PICATURA_PROFILE", mode);
+    set("PICATURA_REPORT", mode);
     if let Ok(exe) = std::env::current_exe()
         && let Some(root) = exe.parent()
     {
@@ -47,63 +28,64 @@ pub(super) fn start() {
             }
         }
     }
-    eprintln!("U picatura 1.2.0 | {mode} | FG off");
-    if mode == "manual50" { return; }
-    set("LARP_RESOLUTION", "1920x1080");
-    let adaptive = mode == "adaptive60";
-    let smooth = adaptive || matches!(mode, "smooth4070" | "steady40");
-    set("LARP_FRAME_RATE", if mode == "steady40" { "40" } else { "60" });
+    eprintln!("U picatura 2.0.0 | {mode} | FG off");
+    set("LARP_RESOLUTION", "2560x1440");
+    set("LARP_FRAME_RATE", "60");
     set("LARP_UPSCALER", "dlss");
-    set("LARP_UPSCALER_SCALE", if smooth || mode == "gpu50" { "0.5" } else { "0.58" });
+    set("LARP_UPSCALER_SCALE", "0.33333334");
     set("LARP_RR", "off");
     set("LARP_VSYNC", "0");
-    set("LARP_REFLEX", if adaptive { "on" } else { "boost" });
+    set("LARP_REFLEX", "on");
     set("LARP_REFLEX_CPU_SLEEP", "auto");
-    set("LARP_PRESENT_MAX_INFLIGHT", if mode == "queue50" { "1" } else { "2" });
+    set("LARP_PRESENT_MAX_INFLIGHT", "2");
     set("LARP_LAZY_PIPELINES", "0");
     set("LARP_PRELOAD_NO_DEPTH", "auto");
     set("LARP_CUT_PSO_PRELOAD", "1");
     set("LARP_WARM_SIBLINGS", "1");
-    if smooth {
-        // Leave urgent requests to the scheduler; trim background compilation in gameplay.
-        set("LARP_IN_WORLD_PIPELINE_WORKERS", "2");
-        set("LARP_FRAME_CATCH_UP", "1");
-        set("LARP_DRAW_SCALE", if adaptive { "0.60" } else { "0.70" });
-        set("LARP_CROWD_DENSITY", if adaptive { "0.60" } else { "0.65" });
-        set("LARP_TRAFFIC_DENSITY", if adaptive { "0.70" } else { "0.75" });
-        return;
+    set("LARP_IN_WORLD_PIPELINE_WORKERS", "2");
+    set("LARP_FRAME_CATCH_UP", "1");
+    set("LARP_DRAW_SCALE", "0.60");
+    set("LARP_CROWD_DENSITY", "0.60");
+    set("LARP_TRAFFIC_DENSITY", "0.70");
+}
+
+// Percent of the most constrained budget. Missing channels use -1.
+fn pressure(raw: &str) -> Option<u8> {
+    let body = raw.trim().strip_prefix('[')?.strip_suffix(']')?;
+    let mut fields = body.split(',');
+    let mut peak = None;
+    for (limit, max) in [(70,100), (60,100), (16384, i32::MAX)] {
+        let n = fields.next()?.trim().parse::<i32>().ok()?;
+        if (0..=max).contains(&n) {
+            let ratio = (i64::from(n) * 100 / limit).min(255) as u8;
+            peak = peak.max(Some(ratio));
+        }
     }
-    let cpu = mode == "cpu50";
-    set("LARP_SUBMIT_AHEAD", if cpu { "1" } else { "0" });
-    set("LARP_DRAW_SCALE", if cpu { "0.60" } else { "0.80" });
-    set("LARP_CROWD_DENSITY", if cpu { "0.50" } else { "0.75" });
-    set("LARP_TRAFFIC_DENSITY", if cpu { "0.65" } else { "0.85" });
+    if fields.next().is_some() { None } else { peak }
 }
 
 #[test]
-fn profiles_are_explicit() {
-    assert_eq!(profile("adaptive60"), "adaptive60");
-    assert_eq!(profile("smooth2x"), "start50");
-    assert_eq!(profile("smooth4070"), "smooth4070");
-    assert_eq!(profile("steady40"), "steady40");
-    assert_eq!(profile(""), "start50");
-    assert_eq!(profile("cpu50\r\n"), "cpu50");
+fn sensors() {
+    assert_eq!(pressure("[70,60,16384]"), Some(100));
+    assert_eq!(pressure("[71,-1,-1]"), Some(101));
+    assert_eq!(pressure("[-1,72,100]"), Some(120));
+    assert_eq!(pressure("[-1,-1,20480]"), Some(125));
+    assert_eq!(pressure("[-1,-1,-1]"), None);
+    assert_eq!(pressure("[]"), None);
 }
 
-/// The launcher writes a value from the existing GPU sensor. Stale or
-/// unavailable readings cannot trigger pressure. No GPU queries on render threads.
-fn gpu_sample(path: &std::path::Path) -> Option<u8> {
+fn load_sample(path: &std::path::Path) -> Option<u8> {
     let path = path.with_extension("gpu");
     if path.metadata().ok()?.modified().ok()?.elapsed().ok()?.as_secs() >= 7 {
         return None;
     }
-    std::fs::read_to_string(path).ok()?.trim().parse::<u8>().ok().filter(|n| *n <= 100)
+    pressure(&std::fs::read_to_string(path).ok()?)
 }
 
 /// Keep frame starts distinct from successful Present calls even without F9.
 /// Counters, sorting, feedback and disk writes run off the game threads.
 pub(super) fn telemetry() {
-    let adaptive = std::env::var("PICATURA_PROFILE").is_ok_and(|v| v == "adaptive60");
+    let adaptive = std::env::var("PICATURA_PROFILE").is_ok_and(|v| v == "qhd60");
     let path = std::env::var_os("PICATURA_METRICS").map(std::path::PathBuf::from);
     if path.is_none() && !adaptive { return; }
     let _ = std::thread::Builder::new().name("picatura-fps".into()).spawn(move || {
@@ -127,8 +109,8 @@ pub(super) fn telemetry() {
             let world = larp_gpu::world_drawn_for().is_some_and(|d| d >= Duration::from_secs(4));
             let measured = controller.factor();
             if adaptive {
-                let gpu = path.as_deref().and_then(gpu_sample);
-                controller.step(&intervals, world && elapsed < 1.5, gpu);
+                let load = path.as_deref().and_then(load_sample);
+                controller.step(&intervals, world && elapsed < 1.5, load);
                 if measured != controller.factor() {
                     let hooks = larp_hle::population::ambient_budget(controller.factor());
                     eprintln!("U picatura | ambient {}% | crowd {} traffic {}", controller.factor(), hooks.0, hooks.1);

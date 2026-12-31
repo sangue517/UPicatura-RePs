@@ -3,7 +3,7 @@ function InitSession {
  $script:before=[long](ReadState "$root\tempo.json" $null).seconds
  $script:lastSample=-1
  $script:prevFps=0
- $script:gpuTimestamp=0
+ $script:lastCpu=$null
  $script:profileMods=@(Installed|Where-Object enabled|ForEach-Object name)
  $script:inWorld=$false
  $script:diagnostics="$($cfg.folder)\logs\diagnostics"
@@ -32,8 +32,22 @@ function Snapshot([bool]$final=$false){
  $script:lastSample=$sec
  $hw=ReadState "$tag.sensors" $null
  if($hw -and ([datetime]::UtcNow.Ticks-$hw.at) -gt 120000000){$hw=$null}
- if($cfg.profile -eq 'adaptive60' -and $null -ne $hw.gpu -and $hw.at -ne $gpuTimestamp){
-  try{WriteState "$tag.gpu" ([int]$hw.gpu);$script:gpuTimestamp=$hw.at}catch{}
+ $cpuPct=$null;$rss=$null
+ if(!$final -and $p -is [Diagnostics.Process]){
+  try{
+   $p.Refresh()
+   $rss=[int]($p.WorkingSet64/1MB)
+   $now=$elapsed.Elapsed.TotalSeconds
+   $used=$p.TotalProcessorTime.TotalSeconds
+   if($null -ne $script:lastCpu -and $now -gt $script:lastClock){
+    $cpuPct=[math]::Min(100,[int](100*($used-$script:lastCpu)/(($now-$script:lastClock)*[Environment]::ProcessorCount)))
+   }
+   $script:lastCpu=$used;$script:lastClock=$now
+   $g=-1;$c=-1
+   if($null -ne $hw.gpu -and ([datetime]::UtcNow.Ticks-$hw.at) -lt 65000000){$g=[int]$hw.gpu}
+   if($null -ne $cpuPct){$c=$cpuPct}
+   WriteState "$tag.gpu" @($g,$c,$rss)
+  }catch{}
  }
  $fps=$null;$gap=$null;$cadence=$null
  if([IO.File]::Exists($env:PICATURA_METRICS)){
@@ -56,7 +70,8 @@ function Snapshot([bool]$final=$false){
  if($gap -gt 50){$events+='gap'}
  if($hw.gpu -ge 98 -or $hw.cpu -ge 95 -or $hw.ram -ge 90){$events+='pressure'}
  if($fps){$script:prevFps=$fps}
- $row=@{at=(Get-Date -Format o);seconds=$sec;total=$before+$sec;fps=$fps;gap=$gap;hw=$hw;events=$events;present=$cadence}
+ if($rss -gt 16384 -or $cpuPct -gt 60 -or $hw.gpu -gt 70){$events+='over-target'}
+ $row=@{processCpuPct=$cpuPct;workingMiB=$rss;at=(Get-Date -Format o);seconds=$sec;total=$before+$sec;fps=$fps;gap=$gap;hw=$hw;events=$events;present=$cadence}
  if($events.Count){$row.mods=$profileMods}
  if($final){$row.exitCode=$script:rc;$row.forced=$forced;$row.event='exit';$row.mods=$profileMods}
  if($final -or $sec%5 -eq 0){WriteState "$root\tempo.json" @{seconds=$before+$sec}}

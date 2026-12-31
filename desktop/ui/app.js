@@ -89,7 +89,7 @@ function session({snapshot:s,stop}){
   live=true;modal.close();job.hidden=true;historyFPS=[];draw();
   page.innerHTML='<div class="stack enter">'+head('In partita')+
   '<div class="card"><div class="actions">'+pill('Sessione live','good')+'<span class="spacer"></span>'+openDir('diagnostics','Report')+btn('stop','Ferma gioco','CircleStop','danger heroStop')+'</div><div class="grid"><div><p>Tempo attuale</p><b class="big num" id="now">—</b></div><div><p>Totale</p><b class="big num" id="total">—</b></div></div></div>'+
-  '<div class="grid">'+['cpu','gpu','ram'].map(k=>`<div class="card"><div class="row">${svg(k==='ram'?'Database':'Cpu')}<h2>${k.toUpperCase()}</h2><span class="spacer"></span><small id="${k}Temp">N/D</small></div><b class="big num" id="${k}">—</b><div class="track"><div id="${k}Bar"></div></div></div>`).join('')+'</div><div class="card"><div class="actions"><h2 id="fps">FPS runner</h2><span class="spacer"></span><small id="gap"></small></div><div class="plot"></div><small>Ultimi 60 campioni · arancione per eventi di carico o scatti. Present misura le consegne a DirectX. I frame avviati sono un conteggio separato. N/D indica un sensore o un dato non disponibile.</small></div></div>';
+  '<div class="grid">'+['cpu','gpu','ram'].map(k=>`<div class="card"><div class="row">${svg(k==='ram'?'Database':'Cpu')}<h2>${k.toUpperCase()}</h2><span class="spacer"></span><small id="${k}Temp">N/D</small></div><b class="big num" id="${k}">—</b><div class="track"><div id="${k}Bar"></div></div></div>`).join('')+'</div><div class="card"><div class="actions"><h2 id="fps">FPS runner</h2><span class="spacer"></span><small id="gap"></small></div><div class="plot"></div><small>CPU e RAM del processo · barra RAM su 16 GiB · GPU globale. Ultimi 60 campioni · arancione per eventi di carico o scatti. Present misura le consegne a DirectX. I frame avviati sono un conteggio separato. N/D indica un sensore o un dato non disponibile.</small></div></div>';
   page.scrollTop=0;
  }
  const stopBtn=$('[data-a=stop]');
@@ -99,9 +99,9 @@ function session({snapshot:s,stop}){
  $('#now').textContent=time(s.seconds);$('#total').textContent=time(s.total);
  const val=(v,unit)=>v==null?'N/D':v+unit;
  for(const k of ['cpu','gpu','ram']){
-  const pct=s.hw?.[k];
-  $('#'+k).textContent=val(pct,'%');$('#'+k+'Temp').textContent=val(s.hw?.[k+'Temp'],' °C');
-  $('#'+k+'Bar').style.width=(pct||0)+'%';
+  const pct=k==='cpu'?s.processCpuPct:k==='ram'?(s.workingMiB==null?null:Math.round(s.workingMiB/163.84)):s.hw?.[k];
+  $('#'+k).textContent=k==='ram'?(s.workingMiB==null?'N/D':(s.workingMiB/1024).toFixed(1)+' GiB'):val(pct,'%');$('#'+k+'Temp').textContent=val(s.hw?.[k+'Temp'],' °C');
+  $('#'+k+'Bar').style.width=Math.min(100,pct||0)+'%';
  }
  $('#fps').textContent=s.present?'FPS Present · '+val(s.present.fps,''):'FPS avviati · '+val(s.fps,'');
  $('#gap').textContent=s.present?'P95 '+s.present.p95+' ms · Picco '+s.present.max+' ms · Densità relativa '+s.present.ambient+'%':'Intervallo massimo · '+val(s.gap,' ms');
@@ -170,10 +170,10 @@ document.addEventListener('click',e=>{
  if(a==='save')return send('rename',id,{value:$('#name').value.trim()});
  if(a==='collapse')return opt('collapsed',!state.cfg.collapsed);
  if(a==='toggle'){failure=false;return opt(id,!state.cfg[id])}
- if(a==='profile')return opt('profile',id);
+ if(a==='cleanup')return send('cleanup');
  if(a==='audio'){muted=!muted;command(muted?'mute':'unMute');return videoControls()}
  if(['install','switchMod','up','remove'].includes(a)){
-  if(a==='install'&&!state.ready){go('settings');return toast('Installa prima dipendenze e runner 1.2.0. I profili esistenti restano disponibili.')}
+  if(a==='install'&&!state.ready){go('settings');return toast('Installa prima dipendenze e runner 2.0.0. I profili esistenti restano disponibili.')}
   if(a==='install'&&id==='modmee'&&!state.vise)return toast('Installa prima VISE.');
   const tag=a==='install'?(button.closest('.mod')?.querySelector('select')?.value||''):'';
   return send('mod',id,{action:a==='switchMod'?'toggle':a,tag});
@@ -203,4 +203,4 @@ window.addEventListener('keydown',e=>{
 });
 if(host){
  host.addEventListener('message',e=>receive(e.data));send('init');
-}else receive({type:'state',data:{cfg:{engine:'base',dx:'Auto',profile:'smooth4070',motion:true,video:false},saves:[],installed:[],dupes:[],total:0,modsPath:'',runner:'Anteprima'}});
+}else receive({type:'state',data:{cfg:{engine:'base',dx:'Auto',profile:'qhd60',motion:true,video:false},saves:[],installed:[],dupes:[],total:0,modsPath:'',runner:'Anteprima'}});

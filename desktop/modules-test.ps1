@@ -47,5 +47,18 @@ if($r.exitCode -ne 1 -or $r.events -notcontains 'gap' -or $r.events -notcontains
 Snapshot $true
 $r=ReadState "$tag.live" $null
 if($r.present.fps -ne 57.5 -or $r.present.ambient -ne 90 -or $r.events -notcontains 'present-over25' -or $r.fps -ne 61){throw 'present parser'}
+$p=[Diagnostics.Process]::GetCurrentProcess()
+$script:lastSample=-1
+Snapshot
+$loads=ReadState "$tag.gpu" $null
+if($loads.Count -ne 3 -or $loads[2] -lt 1){throw 'Working set'}
+$base="$root/runner-120-r1"
+[void][IO.Directory]::CreateDirectory("$base/apps/larp")
+[void][IO.Directory]::CreateDirectory("$base/target/release")
+[IO.File]::WriteAllText("$base/apps/larp/Cargo.toml",'mock')
+[IO.File]::WriteAllText("$base/target/release/picatura-Agility.exe",'mock')
+if(@(OldTargets).Count -ne 1){throw 'legacy detection'}
+$cfg.logs="$base/target/logs"
+if(@(OldTargets).Count){throw 'protected logs'}
 'Modules passed'
 Remove-Item -LiteralPath $root -Recurse -Force

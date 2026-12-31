@@ -5,6 +5,7 @@ with zipfile.ZipFile('Runner.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as z
  for f in sorted(root.rglob('*')):
   if not f.is_file():continue
   name=f.relative_to(root).as_posix()
+  if name in {'DEMOTEST.txt','GUIDA4070.txt','Installa4070.cmd','Misura-RAM.ps1','Prepara4070.ps1','Report50.ps1','TEST60.txt','Test60.cmd'}:continue
   if name.split('/')[0] in ['desktop','target','.git','.github','.agents']:continue
   data=f.read_bytes()
   if name=='apps/larp/build.rs':

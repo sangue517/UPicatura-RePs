@@ -11,7 +11,7 @@ const head=(title,desc='')=>`<div class="pageHead"><h1>${title}</h1>${desc?'<p>'
 const select=(key,obj,val,label)=>`<select aria-label="${label}" data-key="${key}">${Object.entries(obj).map(([v,n])=>`<option value="${esc(v)}" ${val===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
 const toggle=(id,title,desc)=>`<div class="field"><div><h3>${title}</h3><p>${desc}</p></div><button role="switch" aria-label="${title}" aria-checked="${!!state.cfg[id]}" data-a="toggle" data-id="${id}" class="toggle"></button></div>`;
 const time=(s=0)=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(n=>String(n).padStart(2,'0')).join(':');
-const profiles={smooth4070:'RTX 4070 · Fluido',steady40:'Stabile · 40',start50:'Bilanciato',manual50:'Manuale',adaptive60:'Margine 60 · Test'};
+const profiles={qhd60:'QHD 60 · DLSS'};
 const engines={base:'Standard',kerosene:'Kerosene',vise:'VISE'};
 const pages={home:['Home','House'],mods:['Mod','Puzzle'],saves:['Salvataggi','Archive'],perf:['Prestazioni','Gauge'],notes:['Note di rilascio','FileText'],settings:['Impostazioni','Settings']};
 function navigation(){
@@ -38,7 +38,7 @@ function saves(){
  `<div class="actions">${btn('pick','Importa saves','Download','primary','import')}${openDir('saves','Apri saves')}${openDir('backup','Backup importazioni')}${openDir('game','Directory gioco')}${icon('init','Aggiorna elenco','RefreshCw')}</div>
  <div class="card"><small class="path">${esc(state.savesPath||'Seleziona il gioco e avvialo una volta.')}</small>${state.saves.map(s=>slot(s,true)).join('')||'<p>Nessun salvataggio riconosciuto.</p>'}</div>`;
 }
-const catalog={vise:['VISE','Loader richiesto da Modmee e da molti altri plugin.'],kerosene:['Kerosene','Profilo dedicato con ViceHook. Alternativo al profilo VISE.'],modmee:['Modmee','Editor del personaggio. Richiede il profilo VISE.']};
+const catalog={vise:['VISE','Loader richiesto da Modmee e da molti altri plugin.'],kerosene:['Kerosene autonomo','Profilo dedicato con ViceHook. Alternativo al profilo VISE.'],modmee:['Modmee','Editor del personaggio. Richiede il profilo VISE.']};
 function modCard([id,[name,desc]]){
  const release=state.catalog?.items?.[id], blocked=id==='modmee'&&!state.vise;
  const tags=Object.fromEntries((release?.tags||[]).map(t=>[t,t]));
@@ -56,7 +56,7 @@ function installed(x){
 }
 function mods(){
  const c=state.cfg,cat=state.catalog;
- return head('Mod','Usa un solo profilo alla volta. I file DLL e ASI esterni eseguono codice sul PC. Usa solo fonti fidate.')+
+ return head('Mod','Attiva più mod nello stesso profilo. Con VISE puoi combinare Modmee e Kerosene. Per aggiungere Kerosene reinstalla VISE 1.2.2, poi attiva il plugin nella lista. I file DLL e ASI esterni eseguono codice sul PC. Usa solo fonti fidate.')+
  `<section class="card">${toggle('mods','Attiva mod',engines[c.engine]+' · '+esc(state.modsPath))}
  <div class="actions">${select('engine',engines,c.engine,'Profilo mod')}${openDir('mods','Cartella mod')}${openDir('modlog','Registro mod')}${openDir('archive','Backup salvataggi')}</div>
  <div class="tagRow">${pill(state.vise?'VISE installato':'VISE mancante',state.vise?'good':'warn')}${pill(state.kerosene?'Kerosene installato':'Kerosene assente')}
@@ -67,20 +67,14 @@ function mods(){
  <h2>Mod installate</h2><div class="card"><p>La freccia sposta un plugin Standard prima del precedente. Il runner dà precedenza ai loader di sistema. Il filtro globale e il profilo determinano lo stato effettivo.</p>${state.installed.map(installed).join('')||'<small>Nessuna mod gestita o locale rilevata.</small>'}</div>`;
 }
 function perf(){
- const c=state.cfg;
- return head('Prestazioni','Confronta lo stesso tratto del prologo dopo un primo passaggio di riscaldamento. La frequenza impostata è un obiettivo, non una misura.')+
- '<div class="grid">'+Object.entries(profiles).map(([k,t],i)=>`<div class="card"><h2>${t}</h2><p>${['DLSS 50% · obiettivo 60 FPS. Riduce il carico di rendering sulla RTX 4070.','DLSS 50% · obiettivo 40 FPS. Provalo se la frequenza oscilla tra 38 e 50.','DLSS 58% · obiettivo 60 FPS. Più dettaglio a un costo GPU maggiore.','Usa le impostazioni del runner senza imporre un preset di risoluzione.','Sperimentale · 1080p e DLSS 50%. Reflex senza Boost, distanza al 60%, folla e traffico adattivi. Il carico GPU può comunque raggiungere il 100%.'][i]}</p><div class="spacer"></div>${btn('profile',c.profile===k?'Selezionato':'Seleziona',c.profile===k?'Check':'ArrowRight',c.profile===k?'primary':'',k)}</div>`).join('')+
- '</div><div class="card"><h2>Strumenti</h2><p>Frame generation disattivata nei profili. Prepara la cache prima della partita e confronta i tempi dei frame nei report.</p><div class="actions">'+run('Warm','Prepara cache','Cpu')+run('Test','Test DirectX','Monitor')+openDir('diagnostics','Diagnostica')+openDir('f9','Dati F9')+'</div></div>';
+ return head('Prestazioni','Series S · profilo unico')+
+ `<div class="card"><h2>QHD 60 · 2560 × 1440</h2><p>DLSS richiesto al 33% · Reflex · Frame generation disattivata. La risoluzione interna ridotta può ammorbidire i dettagli.</p><div class="tagRow">${pill('GPU 70%')}${pill('CPU 60%')}${pill('RAM 16 GiB')}</div><p>Obiettivi indicativi. Il runner riduce gradualmente folla e traffico se i frame rallentano o i consumi superano le soglie. I picchi restano possibili.</p></div>
+ <div class="card"><h2>Preparazione</h2><p>Prepara gli shader e percorri due volte la stessa scena. Confronta gli intervalli Present nei report.</p><div class="actions">${run('Warm','Prepara cache','Cpu')}${run('Test','Test DirectX','Monitor')}${openDir('diagnostics','Diagnostica')}${openDir('f9','Dati F9')}</div></div>`;
 }
 const notesData=[
- ['1.2.1','30 dicembre 2026','Fix','Aggiornamenti da sangue517/UPicatura-RePs. Le modifiche al launcher o al README non richiedono una nuova compilazione del runner.'],
- ['1.2.0','30 dicembre 2026','Performance','Margine 60 regola il carico della scena. I nuovi report distinguono i frame avviati dagli intervalli fra chiamate Present riuscite.'],
- ['1.1.1','30 dicembre 2026','Fix','Finestra Windows massimizzata e installazione VISE con verifica dei file e backup del profilo precedente.'],
- ['1.1.0','30 dicembre 2026','Nuovo','Interfaccia a schermo intero, salvataggi, catalogo e profili separati per VISE e Kerosene.'],
- ['1.1.0','30 dicembre 2026','Performance','Il video si ferma in partita. Il runner registra gli intervalli più lunghi per individuare gli scatti.'],
- ['1.1.0','30 dicembre 2026','Fix','Verifica dei pacchetti e avviso se manca VISE. Backup prima di modificare le installazioni.'],
- ['1.0.4','Anteprima','Performance','Profili RTX 4070 e 40 FPS, preparazione cache e arresto del gioco.'],
- ['1.0.3','30 dicembre 2026','Nuovo','Installazione di Kerosene e gestione di ViceHook.']];
+ ['2.0.0','31 dicembre 2026','Performance','QHD 60 con carico adattivo, cache shader e metriche del processo.'],
+ ['2.0.0','31 dicembre 2026','Nuovo','Plugin VISE combinabili e pulizia facoltativa delle build precedenti.']
+];
 function notes(){
  return head('Note di rilascio')+'<div class="actions">'+svg('Search')+'<input class="spacer" aria-label="Cerca nelle note" placeholder="Cerca versione o modifica" id="search">'+select('filter',{'':'Tutte le categorie',Nuovo:'Nuovo',Fix:'Fix',Performance:'Performance'},'','Categoria')+'</div><div class="stack" id="results"></div>';
 }
@@ -91,7 +85,7 @@ function filterNotes(){
 function settings(){
  const c=state.cfg;
  return head('Impostazioni')+`<div class="card"><div class="row"><h2>Runner e launcher</h2>${pill(state.ready?'Installato · '+state.version:'Da installare',state.ready?'good':'warn')}<small>${esc(state.runner)}</small></div>
- <div class="actions">${run('Checking','Checking','ShieldCheck','primary')}${run('Audit','Controlla aggiornamenti')}${run('Setup','Installa dipendenze e runner','Wrench')}${run('Undo','Ripristina runner','RotateCcw')}${btn('nav','Aggiorna VISE e Kerosene','Puzzle','sm','mods')}${btn('repo','GitHub','GitBranch','sm','launcher')}</div>
+ <div class="actions">${run('Checking','Checking','ShieldCheck','primary')}${run('Audit','Controlla aggiornamenti')}${run('Setup','Installa dipendenze e runner','Wrench')}${btn('cleanup','Pulisci vecchie build','Trash2','sm')}${btn('nav','Aggiorna VISE e Kerosene','Puzzle','sm','mods')}${btn('repo','GitHub','GitBranch','sm','launcher')}</div>
  <div class="actions"><b>DirectX 12</b>${select('dx',{Auto:'Automatico',Windows:'Windows',Agility:'Agility SDK'},c.dx,'DirectX 12')}${openDir('log','Ultimo log')}${openDir('download','Download')}</div></div>
  <section class="card"><h2>Percorsi</h2>${Object.entries({folder:'Cartella gioco',game:'Eseguibile del gioco',data:'Dati e salvataggi · sopra la cartella ID',modsDir:'Mod standard',logs:'Log del launcher'}).map(([k,t])=>`<div class="field"><div><h3>${t}</h3><small class="path">${esc(c[k]||'Da selezionare')}</small></div>${btn('pick','Scegli','Folder','sm',k)}${k==='game'?'':icon('open','Apri '+t,'FolderOpen',k==='folder'?'game':k==='modsDir'?'standard':k)}</div>`).join('')}<small>La selezione di un percorso diverso non trasferisce i file esistenti.</small></section>
  <div class="card"><h2>Interfaccia</h2>${toggle('video','Video in Home','YouTube · avvio senza audio. Immagine locale se il video non è disponibile.')}${toggle('motion','Animazioni','Disattiva per ridurre i movimenti e usare lo sfondo statico.')}${toggle('contrast','Contrasto elevato','Aumenta la leggibilità dei pannelli.')}<p>Alt + 1–6 per navigare · Ctrl + B per il menu · F11 per massimizzare o ripristinare la finestra · Esc per tornare alla Home.</p></div>`;

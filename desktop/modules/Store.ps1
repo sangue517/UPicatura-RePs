@@ -10,15 +10,16 @@ function WriteState($p,$v){
 function Paths {
  $script:settings=Join-Path $root 'settings.json'
  $script:cfg=ReadState $settings ([pscustomobject]@{})
- $defaults=@{folder='';game='';dx='Auto';profile='smooth4070';mods=$false;kerosene=$false;engine='base';data="$root\Dati";modsDir="$root\Mods";logs="$root\Logs";motion=$true;contrast=$false;video=$true;collapsed=$false}
+ $defaults=@{folder='';game='';dx='Auto';profile='qhd60';mods=$false;kerosene=$false;engine='base';data="$root\Dati";modsDir="$root\Mods";logs="$root\Logs";motion=$true;contrast=$false;video=$true;collapsed=$false}
  foreach($key in $defaults.Keys){if($null -eq $cfg.$key){$cfg|Add-Member -NotePropertyName $key -NotePropertyValue $defaults[$key] -Force}}
+ $cfg.profile='qhd60'
  if($cfg.kerosene){$cfg.engine='kerosene'}
  $script:dataRoot=$cfg.data
  $script:logDir=$cfg.logs
  foreach($dir in $cfg.data,$cfg.modsDir,$cfg.logs){try{[void][IO.Directory]::CreateDirectory($dir)}catch{}}
- $script:runner=(ReadState "$root\runners120.json" $null).current
- if(!$runner){$script:runner='runner-120-r1'}
- if($runner -cnotmatch '^(runner-120-r1|github-[0-9a-f]{16}-[0-9a-f]{8})$'){throw 'Runner non riconosciuto'}
+ $script:runner=(ReadState "$root\runners200.json" $null).current
+ if(!$runner){$script:runner='runner-200-r1'}
+ if($runner -cnotmatch '^(runner-200-r1|github-[0-9a-f]{16}-[0-9a-f]{8})$'){throw 'Runner non riconosciuto'}
  $script:release="$root\$runner\target\release"
  $script:kp="$root\Profili\Kerosene"
  $script:vp="$root\Profili\VISE"
@@ -152,5 +153,21 @@ function LocalIssues {
  if([IO.File]::Exists("$kp\vise_core.dll") -or [IO.File]::Exists("$vp\mods\ViceHook.dll")){'Conflitto tra profili VISE e Kerosene'}
  if($cfg.folder -and [IO.Directory]::Exists($cfg.folder)){
   try{[void][IO.Directory]::CreateDirectory("$($cfg.folder)\logs\diagnostics");$probe=Join-Path "$($cfg.folder)\logs\diagnostics" ([guid]::NewGuid().ToString('N'));[IO.File]::Create($probe).Dispose();[IO.File]::Delete($probe)}catch{'Diagnostica in cartella di riserva. Gioco non scrivibile.'}
+ }
+}
+
+function OldTargets {
+ foreach($name in 'runner-100-r1','runner-104-r1','runner-120-r1'){
+  $base=Join-Path $root $name
+  $target=Join-Path $base 'target'
+  if(![IO.File]::Exists((Join-Path $base 'apps/larp/Cargo.toml')) -or ![IO.File]::Exists((Join-Path $target 'release/picatura-Agility.exe'))){continue}
+  $safe=$true
+  foreach($path in $cfg.data,$cfg.folder,$cfg.game,$cfg.modsDir,$cfg.logs,$release){
+   if($path -and ([IO.Path]::GetFullPath($path)+[IO.Path]::DirectorySeparatorChar).StartsWith(($target+[IO.Path]::DirectorySeparatorChar),[StringComparison]::OrdinalIgnoreCase)){$safe=$false}
+  }
+  foreach($dir in $root,$base,$target){
+   if([IO.File]::GetAttributes($dir) -band [IO.FileAttributes]::ReparsePoint){$safe=$false}
+  }
+  if($safe){$target}
  }
 }

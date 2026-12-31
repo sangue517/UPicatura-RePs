@@ -22,7 +22,7 @@ function ViewState{
  try{$local=@(Installed)}catch{Toast 'Inventario mod non leggibile. Controlla cartelle e permessi.'}
  $stamp=ReadState "$root\tempo.json" $null
  $ready=[IO.File]::Exists("$release\picatura-Agility.exe")
- $version='1.2.0'
+ $version='2.0.0'
  if([IO.File]::Exists("$root\$runner\apps\larp\Cargo.toml")){
   $version=[regex]::Match([IO.File]::ReadAllText("$root\$runner\apps\larp\Cargo.toml"),'(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value
  }
@@ -147,6 +147,17 @@ function Route($m){
  }
  if($script:proc){throw 'Operazione in corso. Attendi prima di modificare le impostazioni.'}
  switch($m.op){
+  'cleanup'{
+   if(![IO.File]::Exists("$release\picatura-Agility.exe")){throw 'Installa prima il nuovo runner.'}
+   $paths=@(OldTargets)
+   if(!$paths.Count){Toast 'Nessuna build precedente riconosciuta.';return}
+   if(!(Warn ("Spostare nel Cestino queste cartelle di compilazione? Chiudi prima i vecchi runner. Verifica che non contengano file personali."+[Environment]::NewLine+($paths -join [Environment]::NewLine)))){return}
+   Add-Type -AssemblyName Microsoft.VisualBasic
+   foreach($path in $paths){
+    if(@(OldTargets) -contains $path){[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($path,'OnlyErrorDialogs','SendToRecycleBin','ThrowException')}
+   }
+   Toast 'Pulizia completata.'
+  }
   'run'{if($m.id -ne 'ModAction'){Launch $m.id}}
   'pick'{SelectPath $m.id}
   'import'{
@@ -170,7 +181,7 @@ function Route($m){
      $cfg.kerosene=$value -eq 'kerosene'
     }
     'dx'{if($value -notin 'Auto','Agility','Windows'){return}}
-    'profile'{if($value -notin 'start50','steady40','smooth4070','manual50','adaptive60'){return}}
+    'profile'{if($value -ne 'qhd60'){return}}
     default{if($id -notin 'mods','motion','contrast','collapsed','video' -or $value -isnot [bool]){return}}
    }
    $cfg.$id=$value
@@ -230,7 +241,7 @@ try{
  $env:PATH="$root\wv;$env:PATH"
  foreach($dll in 'Core','WinForms'){[void][Reflection.Assembly]::LoadFrom("$root\wv\Microsoft.Web.WebView2.$dll.dll")}
  $form=[Windows.Forms.Form]::new()
- $form.Text='U picatura 1.2.1'
+ $form.Text='U picatura 2.0.0'
  $form.MinimumSize=[Drawing.Size]::new(940,600)
  $form.StartPosition='CenterScreen'
  $form.BackColor=[Drawing.Color]::FromArgb(7,12,23)

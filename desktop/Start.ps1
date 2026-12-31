@@ -34,14 +34,14 @@ try{
  $script:intent='Audit'
  function RefreshVersion {
   try{
-   $name='runner-120-r1'
-   if([IO.File]::Exists("$root\runners120.json")){$name=([IO.File]::ReadAllText("$root\runners120.json")|ConvertFrom-Json).current}
-   $ui.Undo.IsEnabled=[IO.File]::Exists("$root\runners120.json")
+   $name='runner-200-r1'
+   if([IO.File]::Exists("$root\runners200.json")){$name=([IO.File]::ReadAllText("$root\runners200.json")|ConvertFrom-Json).current}
+   $ui.Undo.IsEnabled=[IO.File]::Exists("$root\runners200.json")
    $ui.Version.Text='RUNNER    /    DA INSTALLARE'
    if([IO.File]::Exists("$root\$name\target\release\picatura-Agility.exe")){
     $cargo=[IO.File]::ReadAllText("$root\$name\apps\larp\Cargo.toml")
     $ver=[regex]::Match($cargo,'(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value
-    $srcLabel=if($name -eq 'runner-120-r1'){'LOCALE'}else{'GITHUB    /    '+$name.Substring(7,8)}
+    $srcLabel=if($name -eq 'runner-200-r1'){'LOCALE'}else{'GITHUB    /    '+$name.Substring(7,8)}
     $ui.Version.Text="RUNNER    $ver    /    $srcLabel"
    }
   }catch{$ui.Version.Text='RUNNER    /    DA VERIFICARE'}
@@ -120,7 +120,7 @@ try{
  . "$root\modules\Store.ps1"
  $utf=[Text.UTF8Encoding]::new($false)
  Paths
- $profiles=@('smooth4070','steady40','start50','manual50','adaptive60')
+ $profiles=@('qhd60')
  $modes=@('Auto','Agility','Windows')
  if(Test-Path -LiteralPath $file){
   try{
@@ -218,16 +218,10 @@ try{
    if($old){$ui.Tail.Text+="`nCopia precedente in $old"}
   }catch{$ui.Tail.Text=$_.Exception.Message}
  })
- $profiles=@('smooth4070','steady40','start50','manual50','adaptive60')
+ $profiles=@('qhd60')
  function ProfileText {
-  $ui.ProfileInfo.Text=@(
-   'DLSS Performance a 1080p, distanza 70%, folla 65% e traffico 75%. Compilazione in background ridotta durante il gioco.',
-   'Stessi dettagli del profilo Fluido con limite a 40 FPS. Provalo con VRR oppure a 120 Hz se il prologo resta sotto i 60 FPS.',
-   'DLSS Balanced a 1080p, distanza 80%, folla 75% e traffico 85%. Utile per confrontare la stessa scena con il profilo Fluido.',
-   'Impostazioni del gioco e del menu F10. Frame Generation rimane disattivata.',
-   'Profilo sperimentale 60 FPS con densita adattiva e Reflex senza Boost.'
-  )[$ui.Profile.SelectedIndex]
-  $ui.HeroInfo.Text='Series S    /    '+@('Fluido  60','Stabile  40','Bilanciato  60','Manuale','Margine 60')[$ui.Profile.SelectedIndex]+'    /    FG off'
+  $ui.ProfileInfo.Text='DLSS 33% - 60 FPS obiettivo - FG off - densita adattiva'
+  $ui.HeroInfo.Text='Series S   /   1440p   /   FG off'
  }
  function Page([string]$name){
   foreach($page in 'Home','Perf','Mods','News'){
@@ -357,7 +351,7 @@ try{
  $w.Add_Closing({param($sender,$eventArgs)
   if($script:proc -and !$script:proc.HasExited){$eventArgs.Cancel=$true;$ui.Status.Text='Attendi la fine o chiudi il gioco.'}
  })
- if(Test-Path -LiteralPath "$root\runner-120-r1\target\release\picatura-Agility.exe"){$ui.Status.Text='Runner installato';$ui.Tail.Text='Puoi verificare DirectX o avviare il gioco.'}
+ if(Test-Path -LiteralPath "$root\runner-200-r1\target\release\picatura-Agility.exe"){$ui.Status.Text='Runner installato';$ui.Tail.Text='Puoi verificare DirectX o avviare il gioco.'}
  RefreshVersion
  [void]$w.ShowDialog()
  exit 0

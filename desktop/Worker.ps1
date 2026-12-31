@@ -2,12 +2,12 @@ param([ValidateSet('Setup','Play','Test','Check','Update','Undo','Audit','Deskto
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 $log=Join-Path $root 'ultima-sessione.log'
-$src=Join-Path $root 'runner-120-r1'
+$src=Join-Path $root 'runner-200-r1'
 $bin=Join-Path $src 'target\release'
 $pref=Join-Path $root 'modalita.txt'
 $utf=[Text.UTF8Encoding]::new($false)
 $repo='https://github.com/sangue517/UPicatura-RePs.git'
-$stateFile=Join-Path $root 'runners120.json'
+$stateFile=Join-Path $root 'runners200.json'
 $pending=Join-Path $root 'commit.txt'
 function SaveState($current,$previous){
  $tmp=$stateFile+'.new'
@@ -17,7 +17,7 @@ function SaveState($current,$previous){
  else{[IO.File]::Move($tmp,$stateFile)}
 }
 function SelectRunner($name){
- if($name -cnotmatch '^(runner-120-r1|github-[0-9a-f]{16}-[0-9a-f]{8})$'){throw 'Nome runner non valido.'}
+ if($name -cnotmatch '^(runner-200-r1|github-[0-9a-f]{16}-[0-9a-f]{8})$'){throw 'Nome runner non valido.'}
  $script:src=Join-Path $root $name
  $script:bin=Join-Path $script:src 'target\release'
 }
@@ -39,7 +39,7 @@ function PrepareUpdate($sha){
  foreach($item in 'apps/larp/src/picatura.rs','apps/larp/src/mods.rs','scripts/get-runtimes.ps1','Cargo.lock'){
   if(![IO.File]::Exists((Join-Path $src $item))){throw "Struttura runner non compatibile. Manca $item"}
  }
- if(![IO.File]::Exists((Join-Path $src 'apps/larp/src/picatura/budget.rs'))){throw 'Il runner GitHub non include Margine 60. Mantieni la build inclusa 1.2.0.'}
+ if(![IO.File]::ReadAllText((Join-Path $src 'apps/larp/src/picatura.rs')).Contains('"qhd60"')){throw 'Runner GitHub incompatibile con QHD 60.'}
  $build=Join-Path $src 'apps/larp/build.rs'
  $raw=[IO.File]::ReadAllText($build)
  if(!$raw.Contains('PICATURA_SYSTEM_DX')){
@@ -107,7 +107,7 @@ function BuildRunner([string]$mode) {
 }
 function Install {
  if(!(Test-Path -LiteralPath $src)){
-  Note 'Estrazione di U picatura 1.2.0...'
+  Note 'Estrazione di U picatura 2.0.0...'
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   $stage=Join-Path $root ([guid]::NewGuid().ToString())
   [IO.Compression.ZipFile]::ExtractToDirectory("$root\Runner.zip",$stage)
@@ -152,13 +152,13 @@ try{
   Paths
  }
  $win=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
- Note "U picatura Desktop 1.2.1   $Action   Windows $($win.CurrentBuild).$($win.UBR)"
+ Note "U picatura Desktop 2.0.0   $Action   Windows $($win.CurrentBuild).$($win.UBR)"
  if($Action -in 'Play','Warm'){ValidateGame $cfg}
  Get-ChildItem Env: | Where-Object Name -like 'LARP_*' | ForEach-Object {[Environment]::SetEnvironmentVariable($_.Name,$null,'Process')}
  $env:PATH="$env:USERPROFILE\.cargo\bin;$env:PATH"
  $script:optional=$false
  $env:PATH="$env:ProgramFiles\Git\cmd;$env:PATH"
- $active='runner-120-r1'
+ $active='runner-200-r1'
  $previous=''
  if([IO.File]::Exists($stateFile)){
   $state=[IO.File]::ReadAllText($stateFile)|ConvertFrom-Json
@@ -180,7 +180,7 @@ try{
   if($Action -eq 'ModAction'){$job=ReadState "$root\job.json" $null;ModAction $job;exit 0}
   if($Action -eq 'Kerosene'){
    BackupBeforeMod
-   if($active -ne 'runner-120-r1'){$pref=Join-Path $src 'modalita.txt'}
+   if($active -ne 'runner-200-r1'){$pref=Join-Path $src 'modalita.txt'}
    InstallK
    exit 0
   }
@@ -214,7 +214,7 @@ try{
   SelectRunner $candidate
   $pref=Join-Path $src 'modalita.txt'
   PrepareUpdate $sha
- }elseif($active -ne 'runner-120-r1'){$pref=Join-Path $src 'modalita.txt'}
+ }elseif($active -ne 'runner-200-r1'){$pref=Join-Path $src 'modalita.txt'}
  if($Action -in 'Setup','Update'){
   [IO.File]::WriteAllText($pref,'Agility')
   Install
@@ -233,8 +233,8 @@ try{
  [void][IO.Directory]::CreateDirectory($env:LARP_MODS_DIR)
  $env:LARP_NO_MODS='1'
  $env:LARP_LOG='info'
- $env:PICATURA_PROFILE='smooth4070'
- if($cfg.profile -in 'smooth4070','steady40','start50','manual50','adaptive60'){$env:PICATURA_PROFILE=$cfg.profile}
+ $env:PICATURA_PROFILE='qhd60'
+
  [void][IO.Directory]::CreateDirectory((Join-Path $env:LOCALAPPDATA 'U-picatura'))
  Note "Profilo $env:PICATURA_PROFILE - Series S - FG off"
  $env:NO_COLOR='1'

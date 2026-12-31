@@ -57,6 +57,11 @@ function CatalogCheck {
  Note 'Controllo mod completato. I plugin locali senza repository richiedono verifica manuale.'
 }
 function Installed {
+ $plugin="$vp\plugins\Kerosene.asi"
+ if([IO.File]::Exists($plugin) -or [IO.File]::Exists("$plugin.off")){
+  $v=if([IO.File]::Exists("$vp\version.txt")){'Bundle VISE '+[IO.File]::ReadAllText("$vp\version.txt").Trim()}else{'Locale'}
+  [pscustomobject]@{id='viseK';name='Kerosene (plugin VISE)';version=$v;enabled=($cfg.mods -and $cfg.engine -eq 'vise' -and [IO.File]::Exists($plugin));local=$false}
+ }
  foreach($pair in @(@('kerosene',$kp),@('vise',$vp),@('modmee',"$vp\plugins"))){
   $id=$pair[0];$base=$pair[1]
   $has=switch($id){'vise'{[IO.File]::Exists("$vp\vise_core.dll")}'kerosene'{[IO.File]::Exists("$kp\mods\Kerosene.asi")}'modmee'{[IO.File]::Exists("$vp\plugins\modmee.asi") -or [IO.File]::Exists("$vp\plugins\modmee.asi.off")}}
@@ -86,8 +91,12 @@ function ModAction($job){
  $item=$items|Where-Object id -eq $id|Select-Object -First 1
  if($op -ne 'install' -and !$item){throw 'Mod non trovata'}
  if($id -eq 'modmee' -and $op -eq 'install' -and !(ViseReady)){throw 'Installa prima VISE'}
- if($op -eq 'remove' -and $id -eq 'vise' -and ($items.id -contains 'modmee')){throw 'Disinstalla prima Modmee che dipende da VISE.'}
+ if($op -eq 'remove' -and $id -eq 'vise' -and ($items.id -contains 'modmee' -or $items.id -contains 'viseK')){throw 'Rimuovi prima i plugin Modmee e Kerosene di VISE.'}
  if($op -in 'remove','install'){BackupBeforeMod}
+ if($id -eq 'viseK' -and $op -eq 'remove'){
+  foreach($file in 'Kerosene.asi','Kerosene.asi.off','Kerosene'){ArchiveItem "$vp\plugins\$file"}
+  return
+ }
  if($item.local){
   $p=Join-Path $cfg.modsDir $item.id
   switch($op){
@@ -113,9 +122,11 @@ function ModAction($job){
   }
   if($cfg.engine -eq $id){$cfg.engine='base';$cfg.kerosene=$false;$cfg.mods=$false}
  }elseif($op -eq 'toggle'){
-  if($id -eq 'modmee'){
+  if($id -in 'modmee','viseK'){
    if(!(ViseReady)){throw 'Dipendenza VISE assente'}
-   $p="$vp\plugins\modmee.asi"
+   $leaf=if($id -eq 'viseK'){'Kerosene'}else{'modmee'}
+   $p="$vp\plugins\$leaf.asi"
+   if([IO.File]::Exists($p) -and [IO.File]::Exists("$p.off")){throw 'Plugin duplicato'}
    if([IO.File]::Exists("$p.off")){[IO.File]::Move("$p.off",$p)}
    elseif($cfg.mods -and $cfg.engine -eq 'vise'){[IO.File]::Move($p,"$p.off");return}
    $id='vise';$cfg.mods=$false

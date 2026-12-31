@@ -26,6 +26,33 @@ function InstallViseProfile($extracted,$version){
   foreach($line in [IO.File]::ReadAllLines($sumFile)){
    if($line -notmatch '^([a-fA-F0-9]{64})\s+\*?(.+)$'){continue}
    $hash=$Matches[1];$rel=$Matches[2]
+   if($rel -eq 'optional/kerosene.zip'){
+    $archive=Join-Path $bundle $rel
+    if((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $hash){throw 'Verifica VISE fallita - Kerosene'}
+    $plugin=Join-Path $stage 'plugins/Kerosene.asi'
+    if([IO.File]::Exists($plugin) -and [IO.File]::Exists("$plugin.off")){throw 'Kerosene duplicato nei plugin VISE'}
+    $zip=[IO.Compression.ZipFile]::OpenRead($archive)
+    $found=$false
+    try{
+     foreach($part in $zip.Entries){
+      $name=$part.FullName
+      if($name -match '[:\\]|(^|/)(\.data|updater)(/|$)|[. ](/|$)|//|/$'){continue}
+      if($name -eq 'mods/Kerosene.asi'){
+       $found=$true
+       $out=if([IO.File]::Exists($plugin)){$plugin}else{"$plugin.off"}
+      }elseif($name -eq 'licenses/Kerosene-LICENSE.txt'){
+       $out=Join-Path $stage 'plugins/Kerosene/licenses/Kerosene-LICENSE.txt'
+      }elseif($name -match '^mods/Kerosene/(.+\.(png|ini|txt|json|ttf|otf|wav|xml))$'){
+       $out=Join-Path $stage ('plugins/Kerosene/'+$Matches[1])
+       if($out -match '\.(ini|json)$' -and [IO.File]::Exists($out)){continue}
+      }else{continue}
+      [void][IO.Directory]::CreateDirectory((Split-Path $out))
+      [IO.Compression.ZipFileExtensions]::ExtractToFile($part,$out,$true)
+     }
+     if(!$found){throw 'Plugin Kerosene assente'}
+    }finally{$zip.Dispose()}
+    continue
+   }
    if($rel -notmatch '^(xinput1_4\.dll|vise_core\.dll|ViceHook\.dll|vise\.ini|vise-bundle\.json|(plugins|profiles|mods|scripts|licenses)/.+)$'){continue}
    if($rel.Contains('\') -or $rel.Contains(':') -or $rel.Split('/') -contains '..' -or $seen.ContainsKey($rel)){throw 'Percorso non valido nel bundle VISE.'}
    $source=Join-Path $bundle $rel

@@ -1,16 +1,22 @@
 # Test in a separate PowerShell process. No network calls.
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
-$active='runner-120-r1'
+$active='runner-200-r1'
 . "$PSScriptRoot/Health.ps1"
 $sha='12345678'*5
 function Invoke-RestMethod {
  param($Uri,$Headers,$TimeoutSec)
- $expected="https://api.github.com/repos/sangue517/UPicatura-RePs/compare/${includedCommit}...$sha"
- if($Uri -cne $expected){throw "Unexpected URL - $Uri"}
- return $diffFixture
+ return 'version = "'+$remote+'"'
 }
-if(RunnerUpdateAvailable $includedCommit){throw 'Identical release'}
+$remote='2.0.0'
+if(RunnerUpdateAvailable $sha){throw 'Identical'}
+$remote='2.0.1'
+if(!(RunnerUpdateAvailable $sha)){throw 'Upgrade'}
+$remote='1.0.1'
+if(RunnerUpdateAvailable $sha){throw 'Downgrade'}
+$active='github-test'
+function git.exe {$global:LASTEXITCODE=0;return ('a'*40)}
+function Invoke-RestMethod {return $diffFixture}
 $diffFixture=@{status='ahead';files=@(@{filename='README.md'},@{filename='desktop/Worker.ps1'})}
 if(RunnerUpdateAvailable $sha){throw 'Docs and launcher only'}
 $diffFixture.files+=@{filename='apps/larp/src/main.rs'}

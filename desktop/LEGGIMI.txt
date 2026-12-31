@@ -1,67 +1,15 @@
-U picatura Desktop 1.2.1   |   Windows x64   |   30 dicembre 2026
+U picatura Desktop 2.0.0   |   Windows x64   |   31 dicembre 2026
 
-AGGIORNAMENTO 1.2.1
-Origine per gli aggiornamenti https://github.com/sangue517/UPicatura-RePs
-Il launcher è 1.2.1 e il runner è 1.2.0. Se il runner risulta pronto,
-mantienilo. Verifica le cartelle con Checking. Le modifiche al README
-o al solo launcher non richiedono una nuova compilazione del runner.
-Il test locale funziona anche prima di pubblicare il nuovo launcher.
-In assenza della rete o se GitHub blocca il confronto, il controllo
-online può risultare parziale. Le copie già installate restano utilizzabili.
-
-PRIMA INSTALLAZIONE DEL RUNNER 1.2.0
-Il nuovo runner si compila in runner-120-r1. Prima di giocare o installare
-mod, apri Impostazioni e premi Installa dipendenze e runner.
-La versione precedente rimane su disco. Per ritornare alla versione 1.1.1
-chiudi il launcher e apri il vecchio EXE, dopo aver scelto Fluido.
-
-PROVA MARGINE 60
-Seleziona Prestazioni > Margine 60 · Test. Usa Prepara cache con il gioco
-chiuso. Avvia la storia, fai un primo passaggio di riscaldamento e ripeti
-lo stesso percorso per 90 secondi. Per il confronto usa RTX 4070 · Fluido.
-Prova inizialmente con le mod disattivate. Usa lo stesso salvataggio, ora
-del gioco, punto di partenza e inquadratura. Alterna i due profili per tre
-prove ciascuno e confronta anche qualità visiva e comparsa degli oggetti.
-
-Il profilo sperimentale richiede Series S, uscita 1080p e DLSS al 50%
-se disponibile, obiettivo 60, FG disattivata e Reflex On senza Boost.
-La distanza richiesta scende dal 70 al 60%, la folla parte dal 60% e
-il traffico dal 70%. Il fattore ambientale si adegua a passi di 5 punti,
-tra 75 e 100% di questi valori, solo se il gioco supporta i relativi hook.
-Il numero mostrato è la richiesta del controller. Non equivale alla
-percentuale di veicoli realmente comparsi. Le impostazioni F10 restano
-separate. Non c'è un limite fisso al consumo, alla RAM o al carico GPU.
-
-Il controller attende almeno 4 secondi di scena riconosciuta come mondo
-dal runner. Reagisce dopo 4 campioni con almeno un quinto degli intervalli
-sopra 18,5 ms o con utilizzo GPU rilevato dal sistema almeno al 92%.
-Attende cinque campioni fra gli interventi. Risale solo dopo 12 campioni
-leggeri. Il sensore GPU può includere altre app e viene campionato circa
-ogni tre secondi. Se manca, resta la regolazione sui tempi di Present.
-La coda di presentazione conserva il limite di due. Il margine di attesa
-attiva della CPU si calibra su 64 sospensioni, fra 0,45 e 1,5 ms.
-Non cambiano tensioni, limiti di potenza, ventole o protezioni termiche.
-
-Apri Prestazioni > Diagnostica per i file JSONL. La sezione present riporta
-il ritmo delle chiamate DXGI Present riuscite e la durata in ms fra esse.
-p95 e p99 si riferiscono al singolo campione di circa un secondo, max è
-il picco e over25 il numero di intervalli sopra 25 ms. world indica la
-classificazione euristica della scena. I campioni incompleti possono avere
-present nullo. Confronta il ritmo, i picchi e il numero di scatti nella
-stessa scena. La misura non garantisce la visualizzazione sul monitor.
-L'obiettivo di 60 FPS richiede in media 16,67 ms a frame. Un picco isolato
-non basta per diagnosticare un problema hardware o un limite di rendering.
-
-Il launcher parte come finestra massimizzata con i controlli di Windows.
-La conferma di VISE appare nel launcher. Il profilo viene preparato in
-una cartella temporanea dal bundle Windows x64 senza avviare script esterni.
-La copia precedente resta in Profili/VISE-backup-... . Se l'installazione
-fallisce, controlla il registro sotto Impostazioni e interfaccia.log in
-%LOCALAPPDATA%\UPicaturaDesktop se presente. Per il test del bundle
-usa vise-test.ps1 con il percorso assoluto dello ZIP ufficiale v1.2.2.
+Un solo profilo QHD 60. Al primo avvio prepara il runner incluso.
+Installa prima la nuova versione e verifica una partita prima di pulire.
+Impostazioni > Pulisci vecchie build mostra i percorsi e chiede conferma.
+Riguarda solo le cartelle target riconosciute di 100, 104 e 120.
+Controlla che non contengano dati da conservare. Non svuotare il Cestino
+finché non hai verificato il funzionamento. Non elimina altri launcher,
+profili, backup, eseguibili scaricati o cloni di GitHub.
 
 PRIMO AVVIO
-Chiudi il vecchio launcher. Apri UPicatura-1.2.1.exe con il tuo account Windows.
+Chiudi il vecchio launcher. Apri UPicatura-2.0.0.exe con il tuo account Windows.
 Il file non è firmato digitalmente. L'app estrae i componenti in
 %LOCALAPPDATA%\UPicaturaDesktop e riutilizza le impostazioni del launcher
 precedente. Conserva una copia dei salvataggi su un disco separato.
@@ -87,11 +35,16 @@ locale se la rete, il consenso o le regole del video bloccano la riproduzione.
 Disattivalo nelle impostazioni per evitare queste richieste. Durante la
 partita e nelle altre viste il player non è caricato. F11 massimizza o ripristina la finestra,
 Alt+1 fino ad Alt+6 cambia sezione, Ctrl+B comprime il menu.
-Il profilo Fluido usa Series S, 1080p e DLSS al 50% quando disponibile.
-Nessuna frame generation. Prepara cache serve a ridurre le compilazioni
-durante la partita. Lascia terminare l'operazione e confronta due passaggi
-sullo stesso percorso a parità di mod, prima con Fluido, poi con Stabile 40.
-Non sono garantiti miglioramenti, un limite rigido di RAM o una latenza.
+Il profilo richiede Series S, uscita 2560x1440 e DLSS Ultra Performance
+(circa 853x480 interni). Verifica con F10 la disponibilità effettiva di DLSS.
+FG disattivata. Il carico GPU riguarda tutta la prima GPU NVIDIA, CPU e RAM
+il processo runner che ospita il gioco. Soglie indicative 70%, 60%, 16 GiB.
+In gioco, con hook disponibili, folla e traffico variano dal 75 al 100%
+della base 60% e 70%. Il controllo reagisce agli intervalli Present lenti
+e alla pressione persistente. Non limita consumi, temperatura o memoria.
+Prepara la cache e confronta due passaggi di 90 secondi prima senza mod,
+poi con le mod. Controlla fps Present, p95, p99, over25 e workingMiB.
+Un intervallo ideale a 60 FPS è di 16,67 ms. Present non misura il display.
 
 SESSIONI E PRIVACY
 Ferma gioco richiede la chiusura del processo avviato dal launcher. Salva
@@ -118,7 +71,10 @@ il contenuto della partita. La rinomina è un alias nel launcher. La percentuale
 è mostrata solo se il titolo include esplicitamente il progresso della storia.
 Il profilo Standard usa DLL e ASI nella cartella scelta. L'ordine manuale
 vale entro la cartella e rispetta la precedenza di ViceHook sugli ASI.
-Usa un solo profilo. Installa Kerosene usa ViceHook e il menu F4 nella
+Per Modmee e Kerosene insieme installa VISE v1.2.2, attiva Kerosene
+(plugin VISE) e installa Modmee. Verifica entrambe le voci e il filtro
+globale. Usa il profilo VISE. Il plugin incluso si aggiorna con il bundle.
+Kerosene autonomo è un altro profilo. Installa Kerosene usa ViceHook e il menu F4 nella
 storia. VISE è richiesto per Modmee. Le installazioni possono abilitare
 il profilo selezionato. Non importare gli stessi loader nella cartella Standard.
 Le mod eseguono codice di terzi. Controlla origine, tag e prerelease prima
@@ -139,6 +95,6 @@ Dal repository entra in desktop, esegui python3 pack.py .. poi sh build.sh.
 Runner.zip contiene il codice con l'opzione di compilazione PICATURA_SYSTEM_DX.
 Le licenze si trovano in LICENSE, Runner.zip, ui e wv. Riferimento tecnico
 https://github.com/isaac-btw/AmericasLauncher
-Per distribuire il launcher pubblica una release stabile launcher-v1.2.1 con
-UPicatura-1.2.1.exe e il relativo ZIP sorgenti. Le versioni successive devono
+Per distribuire il launcher pubblica una release stabile launcher-v2.0.0 con
+UPicatura-2.0.0.exe e il relativo ZIP sorgenti. Le versioni successive devono
 aumentare il numero di versione e mantenere il formato di tag e file.
