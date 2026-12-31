@@ -22,7 +22,7 @@ function ViewState{
  try{$local=@(Installed)}catch{Toast 'Inventario mod non leggibile. Controlla cartelle e permessi.'}
  $stamp=ReadState "$root\tempo.json" $null
  $ready=[IO.File]::Exists("$release\picatura-Agility.exe")
- $version='2.0.0'
+ $version='2.0.1'
  if([IO.File]::Exists("$root\$runner\apps\larp\Cargo.toml")){
   $version=[regex]::Match([IO.File]::ReadAllText("$root\$runner\apps\larp\Cargo.toml"),'(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value
  }
@@ -181,6 +181,8 @@ function Route($m){
      $cfg.kerosene=$value -eq 'kerosene'
     }
     'dx'{if($value -notin 'Auto','Agility','Windows'){return}}
+    'fgStart'{if($value -notin 'menu','off','2x'){return}}
+    'outputSize'{if($value -notin '1440','1080'){return}}
     'profile'{if($value -ne 'qhd60'){return}}
     default{if($id -notin 'mods','motion','contrast','collapsed','video' -or $value -isnot [bool]){return}}
    }
@@ -241,7 +243,7 @@ try{
  $env:PATH="$root\wv;$env:PATH"
  foreach($dll in 'Core','WinForms'){[void][Reflection.Assembly]::LoadFrom("$root\wv\Microsoft.Web.WebView2.$dll.dll")}
  $form=[Windows.Forms.Form]::new()
- $form.Text='U picatura 2.0.0'
+ $form.Text='U picatura 2.0.1'
  $form.MinimumSize=[Drawing.Size]::new(940,600)
  $form.StartPosition='CenterScreen'
  $form.BackColor=[Drawing.Color]::FromArgb(7,12,23)

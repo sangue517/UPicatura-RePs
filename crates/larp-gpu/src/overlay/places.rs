@@ -205,6 +205,11 @@ impl Slot {
             return false;
         }
         self.pending = None;
+        // A failed GPU allocation must not blank F9/F10. request() already
+        // discarded incompatible sizes and positions. Retry on the next present.
+        if result.is_err() && self.drawn.as_ref().is_some_and(|d| d.panel.is_some()) {
+            return true;
+        }
         self.drawn = result.ok().map(|panel| Drawn { job, panel });
         if self.drawn.as_ref().is_none_or(|d| d.panel.is_none()) {
             self.presented = None;

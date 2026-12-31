@@ -1,14 +1,14 @@
-$desktopVersion='2.0.0'
+$desktopVersion='2.0.1'
 $slug='sangue517/UPicatura-RePs'
 $reportFile=Join-Path $root 'controllo.json'
 function RunnerUpdateAvailable([string]$sha){
  if($sha -cnotmatch '^[a-f0-9]{40}([a-f0-9]{24})?$'){throw 'Commit remoto non valido'}
- if($active -eq 'runner-200-r1'){
+ if($active -eq 'runner-201-r1'){
   $toml=Invoke-RestMethod -Uri "https://raw.githubusercontent.com/$slug/$sha/apps/larp/Cargo.toml" -Headers @{'User-Agent'='UPicaturaDesktop'} -TimeoutSec 15
   if($toml -notmatch '(?m)^version\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"'){throw 'Versione runner remota assente'}
-  return ([version]$Matches[1] -gt [version]'2.0.0')
+  return ([version]$Matches[1] -gt [version]'2.0.1')
  }
- if($active -ne 'runner-200-r1'){
+ if($active -ne 'runner-201-r1'){
   $base=& git.exe -C $src rev-parse HEAD
   if($LASTEXITCODE -ne 0 -or $base -cnotmatch '^[a-f0-9]{40}([a-f0-9]{24})?$'){throw 'Commit locale non disponibile'}
  }

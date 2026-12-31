@@ -173,7 +173,7 @@ document.addEventListener('click',e=>{
  if(a==='cleanup')return send('cleanup');
  if(a==='audio'){muted=!muted;command(muted?'mute':'unMute');return videoControls()}
  if(['install','switchMod','up','remove'].includes(a)){
-  if(a==='install'&&!state.ready){go('settings');return toast('Installa prima dipendenze e runner 2.0.0. I profili esistenti restano disponibili.')}
+  if(a==='install'&&!state.ready){go('settings');return toast('Installa prima dipendenze e runner 2.0.1. I profili esistenti restano disponibili.')}
   if(a==='install'&&id==='modmee'&&!state.vise)return toast('Installa prima VISE.');
   const tag=a==='install'?(button.closest('.mod')?.querySelector('select')?.value||''):'';
   return send('mod',id,{action:a==='switchMod'?'toggle':a,tag});
@@ -190,7 +190,7 @@ document.addEventListener('change',e=>{
  if(id==='engine'&&((v==='vise'&&!state.vise)||(v==='kerosene'&&!state.kerosene))){
   e.target.value=state.cfg.engine;return toast('Installa prima '+engines[v]+' dal catalogo.');
  }
- if(['engine','dx'].includes(id))opt(id,v);
+ if(['engine','dx','fgStart','outputSize'].includes(id))opt(id,v);
 });
 window.addEventListener('keydown',e=>{
  if(!state||modal.open)return;

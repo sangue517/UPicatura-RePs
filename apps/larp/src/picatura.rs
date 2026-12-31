@@ -6,8 +6,7 @@ pub(super) fn start() {
         // SAFETY: this module is Windows-only and runs at startup.
         unsafe { std::env::set_var(key, value) };
     };
-    set("LARP_FRAME_GENERATION", "off");
-    // No proxies are needed for native game frames.
+    // Keep the native generator available without third-party proxies.
     for key in ["LARP_MFG_UNLOCKER", "LARP_DLSS_INT8_FG"] {
         // SAFETY: Windows-only, startup, process-local environment.
         unsafe { std::env::remove_var(key) };
@@ -28,23 +27,24 @@ pub(super) fn start() {
             }
         }
     }
-    eprintln!("U picatura 2.0.0 | {mode} | FG off");
-    set("LARP_RESOLUTION", "2560x1440");
+    eprintln!("U picatura 2.0.1 | {mode} | FG via F10");
+    let compact = std::env::var("PICATURA_OUTPUT").as_deref() == Ok("1080");
+    set("LARP_RESOLUTION", if compact { "1920x1080" } else { "2560x1440" });
     set("LARP_FRAME_RATE", "60");
     set("LARP_UPSCALER", "dlss");
-    set("LARP_UPSCALER_SCALE", "0.33333334");
+    set("LARP_UPSCALER_SCALE", if compact { "0.4" } else { "0.33333334" });
     set("LARP_RR", "off");
-    set("LARP_VSYNC", "0");
+    set("LARP_NO_TEARING", "1");
     set("LARP_REFLEX", "on");
     set("LARP_REFLEX_CPU_SLEEP", "auto");
-    set("LARP_PRESENT_MAX_INFLIGHT", "2");
+    set("LARP_PRESENT_MAX_INFLIGHT", "1");
     set("LARP_LAZY_PIPELINES", "0");
     set("LARP_PRELOAD_NO_DEPTH", "auto");
     set("LARP_CUT_PSO_PRELOAD", "1");
     set("LARP_WARM_SIBLINGS", "1");
     set("LARP_IN_WORLD_PIPELINE_WORKERS", "2");
     set("LARP_FRAME_CATCH_UP", "1");
-    set("LARP_DRAW_SCALE", "0.60");
+    set("LARP_DRAW_SCALE", "0.50");
     set("LARP_CROWD_DENSITY", "0.60");
     set("LARP_TRAFFIC_DENSITY", "0.70");
 }

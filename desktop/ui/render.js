@@ -68,10 +68,13 @@ function mods(){
 }
 function perf(){
  return head('Prestazioni','Series S · profilo unico')+
- `<div class="card"><h2>QHD 60 · 2560 × 1440</h2><p>DLSS richiesto al 33% · Reflex · Frame generation disattivata. La risoluzione interna ridotta può ammorbidire i dettagli.</p><div class="tagRow">${pill('GPU 70%')}${pill('CPU 60%')}${pill('RAM 16 GiB')}</div><p>Obiettivi indicativi. Il runner riduce gradualmente folla e traffico se i frame rallentano o i consumi superano le soglie. I picchi restano possibili.</p></div>
+ `<div class="card"><h2>Uscita e fluidità</h2><div class="field"><b>Risoluzione</b>${select('outputSize',{'1440':'2560 × 1440','1080':'1920 × 1080'},state.cfg.outputSize||'1440','Risoluzione')}</div>
+ <div class="field"><b>Frame generation all’avvio</b>${select('fgStart',{menu:'Ricorda F10',off:'Disattivata','2x':'Attiva 2×'},state.cfg.fgStart||'menu','Frame generation')}</div>
+ <p>F10 → Picture → Frame generation per cambiare durante la partita. 2× genera fotogrammi aggiuntivi e richiede un generatore compatibile. DLSS richiesto al 33% in 1440p e al 40% in 1080p. La risoluzione interna ridotta può ammorbidire i dettagli.</p><div class="tagRow">${pill('GPU 70%')}${pill('CPU 60%')}${pill('RAM 16 GiB')}</div><p>Obiettivi indicativi. Il runner riduce gradualmente folla e traffico se i frame rallentano o i consumi superano le soglie. I picchi restano possibili.</p></div>
  <div class="card"><h2>Preparazione</h2><p>Prepara gli shader e percorri due volte la stessa scena. Confronta gli intervalli Present nei report.</p><div class="actions">${run('Warm','Prepara cache','Cpu')}${run('Test','Test DirectX','Monitor')}${openDir('diagnostics','Diagnostica')}${openDir('f9','Dati F9')}</div></div>`;
 }
 const notesData=[
+ ['2.0.1','31 dicembre 2026','Fix','Frame generation modificabile in F10, coda ridotta e recupero dei pannelli dopo errori di allocazione.'],
  ['2.0.0','31 dicembre 2026','Performance','QHD 60 con carico adattivo, cache shader e metriche del processo.'],
  ['2.0.0','31 dicembre 2026','Nuovo','Plugin VISE combinabili e pulizia facoltativa delle build precedenti.']
 ];

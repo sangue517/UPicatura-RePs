@@ -34,14 +34,14 @@ try{
  $script:intent='Audit'
  function RefreshVersion {
   try{
-   $name='runner-200-r1'
-   if([IO.File]::Exists("$root\runners200.json")){$name=([IO.File]::ReadAllText("$root\runners200.json")|ConvertFrom-Json).current}
-   $ui.Undo.IsEnabled=[IO.File]::Exists("$root\runners200.json")
+   $name='runner-201-r1'
+   if([IO.File]::Exists("$root\runners201.json")){$name=([IO.File]::ReadAllText("$root\runners201.json")|ConvertFrom-Json).current}
+   $ui.Undo.IsEnabled=[IO.File]::Exists("$root\runners201.json")
    $ui.Version.Text='RUNNER    /    DA INSTALLARE'
    if([IO.File]::Exists("$root\$name\target\release\picatura-Agility.exe")){
     $cargo=[IO.File]::ReadAllText("$root\$name\apps\larp\Cargo.toml")
     $ver=[regex]::Match($cargo,'(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value
-    $srcLabel=if($name -eq 'runner-200-r1'){'LOCALE'}else{'GITHUB    /    '+$name.Substring(7,8)}
+    $srcLabel=if($name -eq 'runner-201-r1'){'LOCALE'}else{'GITHUB    /    '+$name.Substring(7,8)}
     $ui.Version.Text="RUNNER    $ver    /    $srcLabel"
    }
   }catch{$ui.Version.Text='RUNNER    /    DA VERIFICARE'}
@@ -220,8 +220,8 @@ try{
  })
  $profiles=@('qhd60')
  function ProfileText {
-  $ui.ProfileInfo.Text='DLSS 33% - 60 FPS obiettivo - FG off - densita adattiva'
-  $ui.HeroInfo.Text='Series S   /   1440p   /   FG off'
+  $ui.ProfileInfo.Text='DLSS 33% - 60 FPS obiettivo - FG via F10 - densita adattiva'
+  $ui.HeroInfo.Text='Series S   /   1440p   /   FG via F10'
  }
  function Page([string]$name){
   foreach($page in 'Home','Perf','Mods','News'){
@@ -351,7 +351,7 @@ try{
  $w.Add_Closing({param($sender,$eventArgs)
   if($script:proc -and !$script:proc.HasExited){$eventArgs.Cancel=$true;$ui.Status.Text='Attendi la fine o chiudi il gioco.'}
  })
- if(Test-Path -LiteralPath "$root\runner-200-r1\target\release\picatura-Agility.exe"){$ui.Status.Text='Runner installato';$ui.Tail.Text='Puoi verificare DirectX o avviare il gioco.'}
+ if(Test-Path -LiteralPath "$root\runner-201-r1\target\release\picatura-Agility.exe"){$ui.Status.Text='Runner installato';$ui.Tail.Text='Puoi verificare DirectX o avviare il gioco.'}
  RefreshVersion
  [void]$w.ShowDialog()
  exit 0

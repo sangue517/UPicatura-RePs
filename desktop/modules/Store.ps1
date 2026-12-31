@@ -10,16 +10,16 @@ function WriteState($p,$v){
 function Paths {
  $script:settings=Join-Path $root 'settings.json'
  $script:cfg=ReadState $settings ([pscustomobject]@{})
- $defaults=@{folder='';game='';dx='Auto';profile='qhd60';mods=$false;kerosene=$false;engine='base';data="$root\Dati";modsDir="$root\Mods";logs="$root\Logs";motion=$true;contrast=$false;video=$true;collapsed=$false}
+ $defaults=@{folder='';game='';dx='Auto';profile='qhd60';fgStart='menu';outputSize='1440';mods=$false;kerosene=$false;engine='base';data="$root\Dati";modsDir="$root\Mods";logs="$root\Logs";motion=$true;contrast=$false;video=$true;collapsed=$false}
  foreach($key in $defaults.Keys){if($null -eq $cfg.$key){$cfg|Add-Member -NotePropertyName $key -NotePropertyValue $defaults[$key] -Force}}
  $cfg.profile='qhd60'
  if($cfg.kerosene){$cfg.engine='kerosene'}
  $script:dataRoot=$cfg.data
  $script:logDir=$cfg.logs
  foreach($dir in $cfg.data,$cfg.modsDir,$cfg.logs){try{[void][IO.Directory]::CreateDirectory($dir)}catch{}}
- $script:runner=(ReadState "$root\runners200.json" $null).current
- if(!$runner){$script:runner='runner-200-r1'}
- if($runner -cnotmatch '^(runner-200-r1|github-[0-9a-f]{16}-[0-9a-f]{8})$'){throw 'Runner non riconosciuto'}
+ $script:runner=(ReadState "$root\runners201.json" $null).current
+ if(!$runner){$script:runner='runner-201-r1'}
+ if($runner -cnotmatch '^(runner-201-r1|github-[0-9a-f]{16}-[0-9a-f]{8})$'){throw 'Runner non riconosciuto'}
  $script:release="$root\$runner\target\release"
  $script:kp="$root\Profili\Kerosene"
  $script:vp="$root\Profili\VISE"

@@ -1,16 +1,16 @@
 # Test in a separate PowerShell process. No network calls.
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
-$active='runner-200-r1'
+$active='runner-201-r1'
 . "$PSScriptRoot/Health.ps1"
 $sha='12345678'*5
 function Invoke-RestMethod {
  param($Uri,$Headers,$TimeoutSec)
  return 'version = "'+$remote+'"'
 }
-$remote='2.0.0'
-if(RunnerUpdateAvailable $sha){throw 'Identical'}
 $remote='2.0.1'
+if(RunnerUpdateAvailable $sha){throw 'Identical'}
+$remote='2.0.2'
 if(!(RunnerUpdateAvailable $sha)){throw 'Upgrade'}
 $remote='1.0.1'
 if(RunnerUpdateAvailable $sha){throw 'Downgrade'}

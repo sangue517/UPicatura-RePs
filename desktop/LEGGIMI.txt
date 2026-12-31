@@ -1,4 +1,4 @@
-U picatura Desktop 2.0.0   |   Windows x64   |   31 dicembre 2026
+U picatura Desktop 2.0.1   |   Windows x64   |   31 dicembre 2026
 
 Un solo profilo QHD 60. Al primo avvio prepara il runner incluso.
 Installa prima la nuova versione e verifica una partita prima di pulire.
@@ -9,7 +9,7 @@ finché non hai verificato il funzionamento. Non elimina altri launcher,
 profili, backup, eseguibili scaricati o cloni di GitHub.
 
 PRIMO AVVIO
-Chiudi il vecchio launcher. Apri UPicatura-2.0.0.exe con il tuo account Windows.
+Chiudi il vecchio launcher. Apri UPicatura-2.0.1.exe con il tuo account Windows.
 Il file non è firmato digitalmente. L'app estrae i componenti in
 %LOCALAPPDATA%\UPicaturaDesktop e riutilizza le impostazioni del launcher
 precedente. Conserva una copia dei salvataggi su un disco separato.
@@ -37,7 +37,7 @@ partita e nelle altre viste il player non è caricato. F11 massimizza o ripristi
 Alt+1 fino ad Alt+6 cambia sezione, Ctrl+B comprime il menu.
 Il profilo richiede Series S, uscita 2560x1440 e DLSS Ultra Performance
 (circa 853x480 interni). Verifica con F10 la disponibilità effettiva di DLSS.
-FG disattivata. Il carico GPU riguarda tutta la prima GPU NVIDIA, CPU e RAM
+FG selezionabile in F10. Il carico GPU riguarda tutta la prima GPU NVIDIA, CPU e RAM
 il processo runner che ospita il gioco. Soglie indicative 70%, 60%, 16 GiB.
 In gioco, con hook disponibili, folla e traffico variano dal 75 al 100%
 della base 60% e 70%. Il controllo reagisce agli intervalli Present lenti
@@ -95,6 +95,6 @@ Dal repository entra in desktop, esegui python3 pack.py .. poi sh build.sh.
 Runner.zip contiene il codice con l'opzione di compilazione PICATURA_SYSTEM_DX.
 Le licenze si trovano in LICENSE, Runner.zip, ui e wv. Riferimento tecnico
 https://github.com/isaac-btw/AmericasLauncher
-Per distribuire il launcher pubblica una release stabile launcher-v2.0.0 con
-UPicatura-2.0.0.exe e il relativo ZIP sorgenti. Le versioni successive devono
+Per distribuire il launcher pubblica una release stabile launcher-v2.0.1 con
+UPicatura-2.0.1.exe e il relativo ZIP sorgenti. Le versioni successive devono
 aumentare il numero di versione e mantenere il formato di tag e file.

@@ -646,7 +646,14 @@ fn options(path: &Path, file: &file::File) -> Vec<Opt> {
             ),
         }
     }
+    // Seed the initial choice without making it a read-only environment override.
+    let initial = std::env::var("PICATURA_FG_START").unwrap_or_default();
     for o in &mut opts {
+        if o.def.key == "frame_generation" && matches!(initial.as_str(), "off" | "2x") {
+            if let Some(pick) = parse(o.def, &initial) {
+                o.wanted = pick;
+            }
+        }
         o.running = o.wanted;
     }
     opts

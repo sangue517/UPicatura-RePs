@@ -18,7 +18,7 @@ function InitSession {
   $script:trace=Join-Path $diagnostics "$name.jsonl"
  }
  WriteState "$tag.info" @{file=$trace;start=[datetime]::UtcNow.Ticks;before=$before;game=$p.Id}
- [IO.File]::AppendAllText($trace,((@{event='start';at=(Get-Date -Format o);mods=$profileMods;profile=$cfg.profile;engine=$cfg.engine;runner=$runner}|ConvertTo-Json -Compress)+[Environment]::NewLine),$utf)
+ [IO.File]::AppendAllText($trace,((@{event='start';at=(Get-Date -Format o);mods=$profileMods;profile=$cfg.profile;fgStart=$cfg.fgStart;outputSize=$cfg.outputSize;engine=$cfg.engine;runner=$runner}|ConvertTo-Json -Compress)+[Environment]::NewLine),$utf)
  $watch=[Diagnostics.ProcessStartInfo]::new()
  $watch.FileName="$PSHOME\powershell.exe"
  $watch.Arguments='-NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "'+$root+'\modules\Sensors.ps1" -WorkerId '+$PID

@@ -2,12 +2,12 @@ param([ValidateSet('Setup','Play','Test','Check','Update','Undo','Audit','Deskto
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 $log=Join-Path $root 'ultima-sessione.log'
-$src=Join-Path $root 'runner-200-r1'
+$src=Join-Path $root 'runner-201-r1'
 $bin=Join-Path $src 'target\release'
 $pref=Join-Path $root 'modalita.txt'
 $utf=[Text.UTF8Encoding]::new($false)
 $repo='https://github.com/sangue517/UPicatura-RePs.git'
-$stateFile=Join-Path $root 'runners200.json'
+$stateFile=Join-Path $root 'runners201.json'
 $pending=Join-Path $root 'commit.txt'
 function SaveState($current,$previous){
  $tmp=$stateFile+'.new'
@@ -17,7 +17,7 @@ function SaveState($current,$previous){
  else{[IO.File]::Move($tmp,$stateFile)}
 }
 function SelectRunner($name){
- if($name -cnotmatch '^(runner-200-r1|github-[0-9a-f]{16}-[0-9a-f]{8})$'){throw 'Nome runner non valido.'}
+ if($name -cnotmatch '^(runner-201-r1|github-[0-9a-f]{16}-[0-9a-f]{8})$'){throw 'Nome runner non valido.'}
  $script:src=Join-Path $root $name
  $script:bin=Join-Path $script:src 'target\release'
 }
@@ -107,7 +107,7 @@ function BuildRunner([string]$mode) {
 }
 function Install {
  if(!(Test-Path -LiteralPath $src)){
-  Note 'Estrazione di U picatura 2.0.0...'
+  Note 'Estrazione di U picatura 2.0.1...'
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   $stage=Join-Path $root ([guid]::NewGuid().ToString())
   [IO.Compression.ZipFile]::ExtractToDirectory("$root\Runner.zip",$stage)
@@ -152,13 +152,13 @@ try{
   Paths
  }
  $win=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
- Note "U picatura Desktop 2.0.0   $Action   Windows $($win.CurrentBuild).$($win.UBR)"
+ Note "U picatura Desktop 2.0.1   $Action   Windows $($win.CurrentBuild).$($win.UBR)"
  if($Action -in 'Play','Warm'){ValidateGame $cfg}
  Get-ChildItem Env: | Where-Object Name -like 'LARP_*' | ForEach-Object {[Environment]::SetEnvironmentVariable($_.Name,$null,'Process')}
  $env:PATH="$env:USERPROFILE\.cargo\bin;$env:PATH"
  $script:optional=$false
  $env:PATH="$env:ProgramFiles\Git\cmd;$env:PATH"
- $active='runner-200-r1'
+ $active='runner-201-r1'
  $previous=''
  if([IO.File]::Exists($stateFile)){
   $state=[IO.File]::ReadAllText($stateFile)|ConvertFrom-Json
@@ -180,7 +180,7 @@ try{
   if($Action -eq 'ModAction'){$job=ReadState "$root\job.json" $null;ModAction $job;exit 0}
   if($Action -eq 'Kerosene'){
    BackupBeforeMod
-   if($active -ne 'runner-200-r1'){$pref=Join-Path $src 'modalita.txt'}
+   if($active -ne 'runner-201-r1'){$pref=Join-Path $src 'modalita.txt'}
    InstallK
    exit 0
   }
@@ -214,7 +214,7 @@ try{
   SelectRunner $candidate
   $pref=Join-Path $src 'modalita.txt'
   PrepareUpdate $sha
- }elseif($active -ne 'runner-200-r1'){$pref=Join-Path $src 'modalita.txt'}
+ }elseif($active -ne 'runner-201-r1'){$pref=Join-Path $src 'modalita.txt'}
  if($Action -in 'Setup','Update'){
   [IO.File]::WriteAllText($pref,'Agility')
   Install
@@ -228,7 +228,9 @@ try{
  if(![IO.Directory]::Exists($env:LARP_SHADER_REPLACE)){$env:LARP_SHADER_REPLACE="$src\target\shader-replace"}
  if(![IO.Directory]::Exists($env:LARP_SHADER_REPLACE)){throw 'Shader mancanti. Ripeti la preparazione.'}
  foreach($dir in "$root\Cache\shaders","$root\Dati"){[void][IO.Directory]::CreateDirectory($dir)}
- $env:LARP_FRAME_GENERATION='off'
+ $env:PICATURA_FG_START=$cfg.fgStart
+ $env:PICATURA_OUTPUT=$cfg.outputSize
+ Note "Uscita $($cfg.outputSize)p - FG iniziale $($cfg.fgStart)"
  $env:LARP_MODS_DIR=if($cfg.modsDir){$cfg.modsDir}else{Join-Path $root 'Mods'}
  [void][IO.Directory]::CreateDirectory($env:LARP_MODS_DIR)
  $env:LARP_NO_MODS='1'
@@ -236,7 +238,7 @@ try{
  $env:PICATURA_PROFILE='qhd60'
 
  [void][IO.Directory]::CreateDirectory((Join-Path $env:LOCALAPPDATA 'U-picatura'))
- Note "Profilo $env:PICATURA_PROFILE - Series S - FG off"
+ Note "Profilo $env:PICATURA_PROFILE - Series S - FG via F10"
  $env:NO_COLOR='1'
  $mode='Agility'
  if(([IO.File]::Exists($pref)) -and [IO.File]::ReadAllText($pref) -eq 'Windows'){$mode='Windows'}
