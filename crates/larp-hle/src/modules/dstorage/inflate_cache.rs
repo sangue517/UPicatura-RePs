@@ -143,13 +143,36 @@ fn budget_mb(ram: Option<u64>) -> usize {
     }
 }
 
+static TIGHT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+// Called once per second outside the render path. Retire at most one
+// oversized shard per tick. Existing readers keep their own Arc.
+pub fn balance_decoded_cache(rss_mib: i32) {
+    if rss_mib < 0 { return; }
+    if rss_mib <= 14_336 { TIGHT.store(false, Relaxed); }
+    if rss_mib >= 15_360 { TIGHT.store(true, Relaxed); }
+    if !TIGHT.load(Relaxed) { return; }
+    if let Some(shards) = CACHE.get() {
+        for shard in shards {
+            if let Ok(mut guard) = shard.try_lock()
+                && guard.used > 96 * MIB / SHARDS
+            {
+                let retired = std::mem::take(&mut *guard);
+                drop(guard);
+                drop(retired);
+                break;
+            }
+        }
+    }
+}
+
 fn budget() -> usize {
     #[cfg(test)]
     if let Some(limit) = tests::LIMIT.get() {
         return limit;
     }
     static BYTES: OnceLock<usize> = OnceLock::new();
-    *BYTES.get_or_init(|| {
+    let normal = *BYTES.get_or_init(|| {
         let mb = std::env::var("LARP_INFLATE_CACHE_MB")
             .ok()
             .and_then(|s| s.parse::<usize>().ok())
@@ -157,7 +180,8 @@ fn budget() -> usize {
             .min(2048);
         tracing::info!(mb, "dstorage: decoded zlib working set");
         mb * MIB / SHARDS
-    })
+    });
+    if TIGHT.load(Relaxed) { normal.min(96 * MIB / SHARDS) } else { normal }
 }
 
 static CACHE: OnceLock<[Mutex<Shard>; SHARDS]> = OnceLock::new();

@@ -37,6 +37,7 @@ use windows_sys::Win32::System::Threading::{
 };
 
 mod inflate_cache;
+pub use inflate_cache::balance_decoded_cache;
 mod scratch;
 mod stats;
 mod store;

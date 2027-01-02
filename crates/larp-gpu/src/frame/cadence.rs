@@ -4,6 +4,26 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
+// Pack valid readings and additional frames in one atomic window.
+static DLSS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+pub(crate) fn report_dlss(shown: u32) {
+    if shown > 0 && ENABLED.load(Ordering::Relaxed) {
+        DLSS.fetch_add((1u64 << 32) + u64::from(shown - 1), Ordering::Relaxed);
+    }
+}
+pub fn take_dlss() -> (u32, u32) {
+    let v = DLSS.swap(0, Ordering::Relaxed);
+    ((v >> 32) as u32, v as u32)
+}
+#[test]
+fn dlss_counts_only_observed_frames() {
+    enable();
+    report_dlss(0);
+    report_dlss(1);
+    report_dlss(2);
+    assert_eq!(take_dlss(), (2,1));
+    assert_eq!(take_dlss(), (0,0));
+}
 static ENABLED: AtomicBool = AtomicBool::new(false);
 static MISSED: AtomicBool = AtomicBool::new(false);
 static WINDOW: Mutex<Window> = Mutex::new(Window::new());

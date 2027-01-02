@@ -36,7 +36,7 @@ thread_local! {
 
 pub(super) fn enabled() -> bool {
     static ACTIVE: OnceLock<bool> = OnceLock::new();
-    *ACTIVE.get_or_init(|| std::env::var("PICATURA_PROFILE").is_ok_and(|v| v == "qhd60"))
+    *ACTIVE.get_or_init(|| std::env::var("PICATURA_PROFILE").is_ok_and(|v| v == "qhd60" || v == "ultra30"))
 }
 
 pub(super) fn margin() -> Duration {

@@ -3145,6 +3145,16 @@ impl Drop for PipelineOwnerGuard<'_> {
     }
 }
 
+// Only reclassify speculative jobs. Work::Requested keeps its own slots.
+static LIMITED: AtomicBool = AtomicBool::new(false);
+pub fn limit_background(limit: bool) {
+    if LIMITED.load(Ordering::Relaxed) == limit { return; }
+    let _guard = QUEUE.lock().unwrap_or_else(|e| e.into_inner());
+    LIMITED.store(limit, Ordering::Relaxed);
+    Work::Any.signal().notify_all();
+    Work::Requested.signal().notify_all();
+}
+
 fn next<'a>(
     worker: usize, plan: &WorkerPlan, warm_extra: bool, current_bulk: &'a mut Option<bool>,
 ) -> Option<PipelineOwnerGuard<'a>> {
@@ -3173,7 +3183,8 @@ fn next<'a>(
                 .unwrap_or_else(|e| e.into_inner()).0;
             continue;
         }
-        let work = Work::for_worker(worker, cap, req_cap, bulk);
+        let background = if LIMITED.load(Ordering::Relaxed) { 1 } else { cap };
+        let work = Work::for_worker(worker, background, req_cap, bulk);
         // At phase creation HOLD may have cleared. Only workers eligible
         // to pop a preload can wait here or consume a compute notification.
         if matches!(work, Work::Any) && crate::drivercache::pressure_check_pending()

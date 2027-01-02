@@ -2267,6 +2267,7 @@ fn note_streamline(active: u32, continuous: bool, state: Option<(u32, u32, u32)>
     let history = recent_presents(SL_PRESENTS.load(Relaxed), continuous, state);
     SL_PRESENTS.store(history, Relaxed);
     let presented = (history & 0xff) as u32;
+    crate::frame::cadence::report_dlss(presented.min(active + 1));
     OBSERVED.shown(Backend::Dlss, presented.min(active + 1));
 }
 
